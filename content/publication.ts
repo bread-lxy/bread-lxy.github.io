@@ -80,6 +80,6 @@ export function readingTarget(route:SiteRoute):string {
   if(route.kind==='home')return 'home';
   if(route.kind==='resume')return 'experience';
   if(route.kind==='item')return `item-${findPublicationItem(route.section,route.slug)?.id||route.section}`;
-  if(route.collection)return `${route.section}-${route.collection}`;
+  if(route.collection)return route.section==='life'&&['music','culture'].includes(route.collection)?'life-books':`${route.section}-${route.collection}`;
   return route.section;
 }

@@ -40,6 +40,6 @@ test('cover previews are buttons; body links and every canonical paragraph remai
   }
   let previous=-1;
   for(const id of experienceOrder){const position=html.indexOf(`data-content-id="${id}"`);assert.ok(position>previous,id+' approved order');previous=position;for(const sentence of experienceNotes[id].sentences)assert.ok(html.includes(escape(sentence)),id+' short copy readable without JS');}
-  assert.match(html,/class="video-wall"/);assert.match(html,/id="studio-title">VIDEO/);assert.match(html,/class="life-sheet"/);
+  assert.match(html,/class="video-wall"/);assert.match(html,/id="studio-title">VIDEO/);assert.match(html,/class="life-poster"/);
   assert.doesNotMatch(html,/SCREENING ROOM|PROGRAM \/ 节目单|deck-status-bars|life-collage/);
 });
