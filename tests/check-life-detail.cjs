@@ -11,12 +11,50 @@ function check(name, pass, detail) { result.checks.push({ name, pass: !!pass, de
 const ready = page => page.waitForSelector('main[data-ready=true]');
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 const scroll = async (page, selector) => { await page.locator(selector).evaluate(e => e.scrollIntoView({ behavior: 'instant', block: 'start' })); await settle(page); };
+const papers = ['city', 'tree', 'sea'];
+const paperSources = { city: 'landscape.jpg', tree: 'nga-pine-study.jpg', sea: 'shore.jpg' };
+const paperSelector = name => `.life-paper-wall .life-wall-${name}`;
+async function showPaperWall(page, enhanced = true) {
+  await page.locator('.life-paper-wall').evaluate(e => e.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await settle(page);
+  if (enhanced) await page.waitForFunction(() => document.querySelectorAll('.life-paper-wall .paper-crumple[data-status=ready]').length === 3);
+}
+async function paperPoint(hit) {
+  // Overlapping canvases are not themselves hit targets. Find an exposed paper
+  // point through native hit-testing; never force a click through a top layer.
+  const point = await hit.evaluate(e => {
+    const rect = e.getBoundingClientRect();
+    for (const fy of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+      for (const fx of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+        const x = rect.left + rect.width * fx, y = rect.top + rect.height * fy;
+        if (x > 8 && x < innerWidth - 8 && y > 160 && y < innerHeight - 20 && document.elementFromPoint(x, y) === e) return { x, y };
+      }
+    }
+    return null;
+  });
+  if (!point) throw Error('Paper has no exposed native hit target; a higher paper or scene may block it.');
+  return point;
+}
+const otherPaperStates = (page, name) => page.locator('.life-paper-wall .life-crumple-stage').evaluateAll((stages, current) => stages.filter(e => !e.closest(`.life-wall-${current}`)).map(e => e.getAttribute('data-paper-state')), name);
+async function staticPaperWall(page) {
+  return page.locator('.life-paper-wall').evaluate(wall => {
+    const prints = [...wall.querySelectorAll('.life-wall-print')];
+    return prints.length === 3 && !wall.querySelector('.paper-crumple') && prints.every(print => {
+      const image = print.querySelector('.life-paper-static');
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && getComputedStyle(image).visibility !== 'hidden' && image.getBoundingClientRect().height > 0;
+    });
+  });
+}
 async function touchDrag(page, context, from, to) {
   const client = await context.newCDPSession(page);
-  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
-  for (let i = 1; i <= 8; i++) { await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (to.x - from.x) * i / 8, y: from.y + (to.y - from.y) * i / 8 }] }); await settle(page, 35); }
-  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await client.detach(); await settle(page);
+  try {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    for (let i = 1; i <= 8; i++) { await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (to.x - from.x) * i / 8, y: from.y + (to.y - from.y) * i / 8 }] }); await settle(page, 35); }
+  } finally {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }).catch(() => {});
+    await client.detach();
+  }
+  await settle(page);
 }
 (async () => {
   let browser;
@@ -34,19 +72,92 @@ async function touchDrag(page, context, from, to) {
         check(`${width} serif loaded`, await page.evaluate(() => document.fonts.check('48px "Life Serif"')));
         check(`${width} no jellyfish in detail`, await page.locator('#life [class*=jelly]').count() === 0);
         await shot('01-poster');
-        if (width > 700) {
-          await page.waitForSelector('#life .paper-crumple[data-status=ready]');
-          const hit = page.locator('#life .paper-crumple-hit');
-          await hit.hover(); await page.mouse.down(); await settle(page, 1200);
-          check(`${width} paper reacts to real hold`, await hit.getAttribute('aria-pressed') === 'true');
-          check(`${width} pointer paper has no rectangular focus frame`, await hit.evaluate(e => getComputedStyle(e).outlineStyle === 'none'));
-          await shot('02-paper-held');
-          await page.mouse.up(); await settle(page, 1300);
-          check(`${width} paper retains light crease`, await page.locator('.life-crumple-stage').getAttribute('data-paper-state') === 'creased'); await shot('03-paper-released');
-          await hit.focus(); await page.keyboard.press('Escape'); await settle(page, 1000);
-          check(`${width} keyboard paper retains focus indicator`, await hit.evaluate(e => getComputedStyle(e).outlineStyle !== 'none'));
-          await page.keyboard.down('Space'); await settle(page, 350); check(`${width} paper keyboard hold`, await hit.getAttribute('aria-pressed') === 'true'); await page.keyboard.up('Space');
-        } else check('390 paper is static and cannot capture gestures', await page.locator('#life .paper-crumple').count() === 0);
+        await showPaperWall(page);
+        check(`${width} all three papers enhance independently`, await page.locator('.life-paper-wall .paper-crumple[data-status=ready]').count() === 3);
+        check(`${width} paper prompt has short copy and decorative arrow`, await page.locator('.life-paper-wall').evaluate(wall => {
+          const hints = [...wall.querySelectorAll('.life-paper-hint')];
+          return hints.length === 1 && hints.every(hint => hint.textContent.trim() === '按一下？' && hint.querySelectorAll('svg').length === 2 && getComputedStyle(hint).pointerEvents === 'none') && !wall.textContent.includes('按住，让纸张留下折痕');
+        }));
+        check(`${width} prompt is subordinate and clears the paper images`, await page.locator('.life-paper-wall').evaluate(wall => {
+          const hint = wall.querySelector('.life-paper-hint');
+          const text = hint.querySelector('span');
+          const title = wall.closest('.life-poster').querySelector('.life-self-return');
+          const bottom = Math.max(...[...wall.querySelectorAll('.paper-crumple-hit')].map(hit => hit.getBoundingClientRect().bottom));
+          const font = parseFloat(getComputedStyle(hint).fontSize);
+          return font >= 14 && font < parseFloat(getComputedStyle(title).fontSize) && text.getBoundingClientRect().top >= bottom;
+        }));
+        for (const name of papers) {
+          await showPaperWall(page);
+          const paper = page.locator(paperSelector(name));
+          const hit = paper.locator('.paper-crumple-hit');
+          const stage = paper.locator('.life-crumple-stage');
+          const from = await paperPoint(hit);
+          check(`${width} ${name} paper is reachable below overlapping scenes`, await hit.evaluate(e => getComputedStyle(e).pointerEvents === 'auto' && getComputedStyle(e.closest('.paper-crumple')).pointerEvents === 'none'));
+          const otherBefore = await otherPaperStates(page, name);
+          if (width > 700) {
+            await page.mouse.move(from.x, from.y);
+            check(`${width} ${name} paper exposes grab cursor`, await hit.evaluate(e => getComputedStyle(e).cursor === 'grab'));
+            await page.mouse.down();
+            try {
+              await settle(page, 1700);
+              check(`${width} ${name} held paper exposes grabbing cursor`, await hit.evaluate(e => getComputedStyle(e).cursor === 'grabbing'));
+              check(`${width} ${name} paper reacts to real 1.7s hold`, await hit.getAttribute('aria-pressed') === 'true' && await stage.getAttribute('data-paper-state') === 'holding');
+              check(`${width} ${name} pointer paper has no rectangular focus frame`, await hit.evaluate(e => getComputedStyle(e).outlineStyle === 'none'));
+              await shot(`02-${name}-paper-held`);
+              const beforeDrag = await hit.boundingBox();
+              const dragX = Math.min(width - 20, from.x + 32), dragY = Math.max(170, from.y - 18);
+              await page.mouse.move(dragX, dragY, { steps: 6 }); await settle(page, 300);
+              const afterDrag = await hit.boundingBox();
+              check(`${width} ${name} native drag moves the held paper`, !!beforeDrag && !!afterDrag && Math.hypot(afterDrag.x + afterDrag.width / 2 - beforeDrag.x - beforeDrag.width / 2, afterDrag.y + afterDrag.height / 2 - beforeDrag.y - beforeDrag.height / 2) > 1);
+              check(`${width} ${name} drag retains only its own hold`, await hit.getAttribute('aria-pressed') === 'true' && JSON.stringify(await otherPaperStates(page, name)) === JSON.stringify(otherBefore));
+              await shot(`02-${name}-paper-dragged`);
+            } finally { await page.mouse.up(); }
+          } else {
+            check(`390 ${name} paper permits native vertical touch`, await hit.evaluate(e => getComputedStyle(e).touchAction.split(' ').includes('pan-y')));
+            const client = await context.newCDPSession(page);
+            try {
+              await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+              await settle(page, 1700);
+              check(`390 ${name} paper reacts to real 1.7s touch hold`, await hit.getAttribute('aria-pressed') === 'true' && await stage.getAttribute('data-paper-state') === 'holding');
+              check(`390 ${name} touch hold leaves other papers unchanged`, JSON.stringify(await otherPaperStates(page, name)) === JSON.stringify(otherBefore));
+              await shot(`02-${name}-paper-held`);
+            } finally {
+              await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }).catch(() => {});
+              await client.detach();
+            }
+          }
+          await settle(page, 1400);
+          check(`${width} ${name} release retains light crease after 1.4s`, await hit.getAttribute('aria-pressed') === 'false' && await stage.getAttribute('data-paper-state') === 'creased');
+          check(`${width} ${name} release does not change another paper`, JSON.stringify(await otherPaperStates(page, name)) === JSON.stringify(otherBefore));
+          await shot(`03-${name}-paper-released`);
+          if (width > 700) {
+            await hit.focus(); await page.keyboard.press('Escape'); await settle(page, 300);
+            check(`${width} ${name} Escape resets only this paper`, await stage.getAttribute('data-paper-state') === 'flat' && JSON.stringify(await otherPaperStates(page, name)) === JSON.stringify(otherBefore));
+            check(`${width} ${name} keyboard paper retains focus indicator`, await hit.evaluate(e => getComputedStyle(e).outlineStyle !== 'none'));
+            for (const key of ['Space', 'Enter']) {
+              await page.keyboard.down(key);
+              try {
+                await settle(page, 1700);
+                check(`${width} ${name} keyboard ${key} holds this paper`, await hit.getAttribute('aria-pressed') === 'true');
+                const beforeArrow = await hit.boundingBox();
+                await page.keyboard.press('ArrowRight'); await settle(page, 350);
+                const afterArrow = await hit.boundingBox();
+                check(`${width} ${name} keyboard arrow moves held paper`, !!beforeArrow && !!afterArrow && Math.abs(afterArrow.x + afterArrow.width / 2 - beforeArrow.x - beforeArrow.width / 2) > 1 && await hit.getAttribute('aria-pressed') === 'true');
+              } finally { await page.keyboard.up(key); }
+              await settle(page, 1400);
+              check(`${width} ${name} keyboard ${key} release retains crease`, await stage.getAttribute('data-paper-state') === 'creased' && await hit.getAttribute('aria-pressed') === 'false');
+              await page.keyboard.press('Escape'); await settle(page, 300);
+            }
+          } else {
+            await showPaperWall(page);
+            const swipeFrom = await paperPoint(hit);
+            const y = await page.evaluate(() => scrollY);
+            await touchDrag(page, context, swipeFrom, { x: swipeFrom.x, y: Math.max(80, swipeFrom.y - 210) });
+            check(`390 vertical swipe starting on ${name} paper scrolls document`, await page.evaluate(() => scrollY) > y + 60);
+            check(`390 ${name} vertical swipe never leaves a held pointer`, await page.locator(`${paperSelector(name)} .paper-crumple-hit[aria-pressed=true]`).count() === 0);
+          }
+        }
+        await scroll(page, '#life');
         await page.evaluate(() => scrollBy({ top: 460, behavior: 'instant' })); await settle(page); await shot('04-poster-lower');
         await scroll(page, '#life-travel'); await page.waitForSelector('#life .flex-carousel canvas'); await settle(page, 1100); await shot('05-travel');
         check(`${width} only visible effect mounted`, await page.locator('#life .paper-crumple').count() === 0);
@@ -88,8 +199,10 @@ async function touchDrag(page, context, from, to) {
           // Direct URLs are cold document entries, not Chromium's competing
           // native same-document hash scroll for a non-DOM route fragment.
           await page.goto('about:blank');
-          await page.goto(`http://localhost:57987/#life/collection/${collection}`); await ready(page); await settle(page);
-          check(`${width} deep link ${collection}`, await page.evaluate(id => { const el = document.getElementById(`life-${id === 'travel' ? 'travel' : 'books'}`), r = el.getBoundingClientRect(); return document.activeElement === el && r.top >= 90 && r.top < 180; }, collection));
+          await page.goto(`http://localhost:57987/#life/collection/${collection}`); await ready(page); await page.evaluate(() => document.fonts.ready);
+          // Wait for the actual router focus/position contract, not a fixed 700ms guess.
+          const located = await page.waitForFunction(id => { const el = document.getElementById(`life-${id === 'travel' ? 'travel' : 'books'}`), r = el?.getBoundingClientRect(); return document.activeElement === el && r?.top >= 90 && r.top < 180; }, collection, { timeout: 3000 }).then(() => true, () => false);
+          check(`${width} deep link ${collection}`, located, located ? undefined : await page.evaluate(id => ({ active: document.activeElement?.id, top: document.getElementById(`life-${id === 'travel' ? 'travel' : 'books'}`)?.getBoundingClientRect().top, fonts: document.fonts.status, scrollY }), collection));
         }
         await page.locator('[data-focus-key=reading-projects]').click(); await settle(page); await page.goBack(); await settle(page);
         check(`${width} section Back restores LIFE`, await page.evaluate(() => location.hash.startsWith('#life')));
@@ -114,6 +227,8 @@ async function touchDrag(page, context, from, to) {
       await page.locator('.ag-panel').first().focus();
       for (let i = 1; i <= 5; i++) { await page.keyboard.press('ArrowRight'); await settle(page, 60); check(`four book panels continuous arrow ${i}`, await page.locator('.ag-panel').nth(i % 4).evaluate(e => document.activeElement === e && e.classList.contains('ag-panel--active'))); }
       await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail');
+      await showPaperWall(page, false);
+      check('reduced motion retains all three static paper images without hit areas', await staticPaperWall(page) && await page.locator('.life-paper-wall .paper-crumple-hit').count() === 0);
       await scroll(page, '#life-travel'); check('reduced motion has static keyboard-accessible image strip', await page.locator('.life-detail canvas').count() === 0 && await page.locator('.life-native-strip button').first().isVisible());
       await page.locator('.life-native-strip button').first().click(); await page.waitForSelector('dialog[open]'); await page.keyboard.press('Escape');
       check('reduced motion viewer restores image focus', await page.locator('.life-native-strip button').first().evaluate(e => document.activeElement === e));
@@ -123,12 +238,45 @@ async function touchDrag(page, context, from, to) {
       check('WebGL context loss switches to static strip', await page.locator('.life-travel-stage').getAttribute('data-enhanced') === 'false' && await page.locator('.life-native-strip button').first().isVisible());
       await page.goto('http://localhost:57987/tests/life-detail-harness.html?missing'); await page.waitForSelector('.life-detail'); await scroll(page, '#life-travel'); await settle(page, 1000);
       check('missing image falls back without a stranded WebGL tile', await page.locator('.life-travel-stage').getAttribute('data-enhanced') === 'false' && await page.locator('.life-travel-stage .life-image-failed').count() === 1);
+      for (const name of papers) {
+        await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail'); await showPaperWall(page);
+        await page.locator(`${paperSelector(name)} canvas`).evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+        await page.waitForFunction(current => document.querySelector(`.life-wall-${current} .life-crumple-stage`)?.getAttribute('data-enhanced') === 'false', name);
+        const surviving = papers.filter(other => other !== name);
+        check(`${name} context loss affects only its own paper`, await page.locator(`${paperSelector(name)} .life-paper-static`).isVisible() && await page.locator('.life-paper-wall .paper-crumple[data-status=ready]').count() === 2);
+        for (const other of surviving) {
+          const hit = page.locator(`${paperSelector(other)} .paper-crumple-hit`);
+          await hit.focus(); await page.keyboard.down('Space');
+          try {
+            await settle(page, 100);
+            check(`${other} remains interactive after ${name} context loss`, await hit.getAttribute('aria-pressed') === 'true');
+          } finally { await page.keyboard.up('Space'); }
+        }
+        const missingPattern = `**/publication/samples/${paperSources[name]}`;
+        await page.route(missingPattern, route => route.abort());
+        try {
+          await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail'); await showPaperWall(page, false);
+          await page.waitForFunction(current => document.querySelector(`.life-wall-${current} .life-wall-failed`) && document.querySelectorAll('.life-paper-wall .paper-crumple[data-status=ready]').length === 2, name);
+          check(`${name} missing image preserves only its own paper silhouette`, await page.locator(`${paperSelector(name)} .life-wall-failed`).count() === 1 && await page.locator('.life-paper-wall .life-wall-failed').count() === 1 && await page.locator(`${paperSelector(name)} .life-crumple-stage`).getAttribute('data-enhanced') === 'false');
+          for (const other of surviving) {
+            const hit = page.locator(`${paperSelector(other)} .paper-crumple-hit`);
+            await hit.focus(); await page.keyboard.down('Enter');
+            try {
+              await settle(page, 100);
+              check(`${other} remains interactive after ${name} image failure`, await hit.getAttribute('aria-pressed') === 'true');
+            } finally { await page.keyboard.up('Enter'); }
+          }
+        } finally { await page.unroute(missingPattern); }
+      }
       await page.route('**/publication/samples/*', route => route.abort());
-      await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail'); await settle(page, 900);
+      await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail'); await showPaperWall(page, false);
+      await page.waitForFunction(() => document.querySelectorAll('.life-paper-wall .life-wall-failed').length === 3 && document.querySelectorAll('.life-paper-wall canvas').length === 0);
       check('paper wall failures preserve three paper silhouettes', await page.locator('.life-paper-wall .life-wall-failed').count() === 3 && await page.locator('.life-paper-wall img').count() === 0);
       await page.unroute('**/publication/samples/*');
       await page.addInitScript(() => { const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...args) { return /webgl/.test(type) ? null : original.call(this, type, ...args); }; });
-      await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail'); await scroll(page, '#life-travel');
+      await page.goto('http://localhost:57987/tests/life-detail-harness.html'); await page.waitForSelector('.life-detail'); await showPaperWall(page, false);
+      check('no WebGL retains all three visible static papers', await staticPaperWall(page) && await page.locator('.life-paper-wall canvas').count() === 0);
+      await scroll(page, '#life-travel');
       check('no WebGL retains usable native images', await page.locator('.life-travel-stage canvas').count() === 0 && await page.locator('.life-native-strip button').first().isVisible());
     } catch (e) { check('fixture scenarios completed', false, e.message); await page.screenshot({ path: path.join(output, 'fixture-failure.png') }).catch(() => {}); }
     finally { await context.close(); }

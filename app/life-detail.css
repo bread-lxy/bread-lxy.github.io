@@ -15,13 +15,14 @@
 .life-detail .life-overprint{position:relative;display:block;width:max-content;white-space:nowrap;isolation:isolate}
 .life-detail .life-leaving{position:relative;z-index:1;display:block;color:var(--life-coral);mix-blend-mode:multiply}
 .life-detail .life-escape{position:absolute;top:.24em;left:.08em;z-index:0;color:var(--life-blue);filter:blur(.55px)}
-.life-detail .life-existence{grid-column:7/-1;grid-row:1;z-index:3;align-self:start;margin:150px 0 0 -85px!important;font:350 clamp(60px,6.55vw,94px)/.89 var(--album-sans);letter-spacing:-.055em;color:#303a3e;mix-blend-mode:multiply;pointer-events:none}
+.life-detail .life-existence{grid-column:7/-1;grid-row:1;z-index:3;align-self:start;margin:150px 0 0 -85px!important;font:italic 400 clamp(60px,6.55vw,94px)/1.02 var(--album-serif);font-optical-sizing:auto;letter-spacing:-.015em;color:#303a3e;mix-blend-mode:multiply;pointer-events:none}
 .life-detail .life-existence>span{display:block}.life-detail .life-existence>span:nth-child(2){margin-left:.2em}.life-detail .life-existence>span:last-child{margin-left:-.3em}
+.life-detail .life-existence .life-comma{display:inline-block;margin-left:.08em;letter-spacing:0}
 .life-detail .life-self-fragment{grid-column:10/-1;grid-row:1;justify-self:end;align-self:start;font:500 20px/1.12 var(--life-serif);letter-spacing:-.04em;z-index:3;pointer-events:none}
 .life-detail .life-self-fragment>span{display:block}
 .life-detail .life-self-return{grid-column:2/8;grid-row:2;z-index:4;align-self:start;margin-top:-25px!important;font:500 25px/1.2 var(--life-serif);letter-spacing:-.05em;pointer-events:none}
 .life-detail .life-paper-wall{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:80px 180px 110px;gap:0 16px;position:relative;margin-top:-52px}
-.life-detail .life-wall-print{min-width:0;position:relative;align-self:start;filter:saturate(.55);box-shadow:2px 5px 9px #404b5214}
+.life-detail .life-wall-print{min-width:0;position:relative;align-self:start;filter:saturate(.55);pointer-events:none}
 .life-detail .life-wall-print img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
 .life-detail .life-wall-failed{display:block;width:100%;height:100%;background:#d4d8d2 url('/life/paper-fibers.webp') center/650px}
 .life-detail .life-wall-city{grid-column:1/8;grid-row:2/4;rotate:-3deg;height:222px;z-index:1}
@@ -29,10 +30,19 @@
 .life-detail .life-wall-tree img{object-fit:contain;object-position:top}
 .life-detail .life-wall-sea{grid-column:6/11;grid-row:1/4;height:340px;rotate:3deg;z-index:2;filter:saturate(.58);box-shadow:none}
 .life-detail .life-crumple-stage{position:relative;width:100%;height:100%;isolation:isolate}
-.life-detail .life-paper-static{position:absolute;inset:6% 0;box-shadow:1px 4px 7px #404b521c}
-.life-detail .life-crumple-stage[data-enhanced=true]:has(.paper-crumple)>.life-paper-static{visibility:hidden}
-.life-detail .life-paper-runtime{position:absolute;inset:0}
-.life-detail .life-paper-hint{position:absolute;right:1%;bottom:1%;font:10px/1.5 var(--album-sans);letter-spacing:.06em;opacity:.75;rotate:-3deg}
+.life-detail .life-paper-static{position:absolute;inset:0;box-shadow:1px 4px 7px #404b521c}
+.life-detail .life-wall-tree .life-paper-static{box-shadow:none}
+.life-detail .life-wall-sea .life-paper-static{inset:6% 0}
+.life-detail .life-crumple-stage[data-enhanced=true]:has(.paper-crumple[data-status=ready])>.life-paper-static{visibility:hidden}
+.life-detail .life-paper-runtime{position:absolute;inset:-24px;pointer-events:none}
+.life-detail .life-wall-sea .life-paper-runtime{inset:0}
+.life-detail .life-paper-runtime .paper-crumple{pointer-events:none;overflow:visible}
+.life-detail .life-paper-runtime .paper-crumple-fallback{display:none}
+.life-detail .life-paper-runtime .paper-crumple-hit{pointer-events:auto;touch-action:pan-y}
+.life-detail .life-paper-hint{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:none;align-items:center;gap:7px;z-index:3;pointer-events:none;color:#404b52;font:500 21px/1.25 var(--life-serif);letter-spacing:-.04em;white-space:nowrap}
+.life-detail .life-paper-wall:has(.paper-crumple[data-status=ready])>.life-paper-hint{display:flex}
+.life-detail .life-hint-arrow{width:34px;height:28px;transform:translateY(-4px)}
+.life-detail .life-hint-hand{width:29px;height:29px;rotate:-12deg}
 .life-detail .life-travel-prologue{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px;row-gap:42px;padding:28px 0 36px;isolation:isolate}
 .life-detail .life-travel-prologue::before{content:'';position:absolute;width:63%;height:440px;left:-9%;top:-34px;background:url('/life/pencil-path.webp') center/contain no-repeat;opacity:.28;rotate:-12deg;z-index:-1;pointer-events:none}
 .life-detail .life-faraway{grid-column:1/-1;display:flex;gap:.08em;align-items:start;font:600 clamp(64px,7.7vw,110px)/1.08 var(--life-serif);letter-spacing:-.07em;color:var(--life-coral);mix-blend-mode:multiply}
@@ -112,7 +122,7 @@
  .life-detail .life-poster{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:8px;padding-top:28px}
  .life-detail .life-departure{grid-column:1/-1;font-size:clamp(100px,31vw,132px);line-height:1.05;letter-spacing:-.09em;padding-bottom:114px}
  .life-detail .life-yearning{font-size:26px;margin-bottom:25px}
- .life-detail .life-existence{grid-column:3/-1;margin:163px 0 0 0!important;font-size:clamp(31px,9.2vw,44px);line-height:.91;letter-spacing:-.055em}
+ .life-detail .life-existence{grid-column:3/-1;margin:163px 0 0 0!important;font-size:clamp(31px,9.2vw,44px)}
  .life-detail .life-self-fragment{grid-column:5/-1;font-size:12px;line-height:1.16}
  .life-detail .life-self-return{grid-column:1/6;font-size:15px;margin-top:-13px!important}
  .life-detail .life-poster::before{right:-30%;top:10%;width:86%;height:58%;opacity:.2}
@@ -120,6 +130,10 @@
  .life-detail .life-wall-city{grid-column:1/9;height:124px;grid-row:2/4}
  .life-detail .life-wall-sea{grid-column:6/12;height:190px;rotate:5deg}
  .life-detail .life-wall-tree{grid-column:10/13;height:150px;rotate:-4deg;transform:translateY(-30px)}
+ .life-detail .life-wall-sea .life-paper-runtime{inset:calc(6% - 24px) -24px calc(-6% - 24px)}
+ .life-detail .life-paper-hint{bottom:-22px;font-size:14px;gap:4px}
+ .life-detail .life-hint-arrow{width:24px;height:20px;transform:translateY(-3px)}
+ .life-detail .life-hint-hand{width:22px;height:22px}
  .life-detail .life-travel-prologue{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:8px;row-gap:25px;padding:20px 0 12px}
  .life-detail .life-travel-prologue::before{width:100%;height:255px;left:-25%;top:-25px;opacity:.25}
  .life-detail .life-faraway{font-size:clamp(32px,9.7vw,54px);gap:.025em;letter-spacing:-.065em}
@@ -143,4 +157,4 @@
 }
 @media(prefers-reduced-motion:reduce){.life-detail *{scroll-behavior:auto!important;transition:none!important}}
 @media(forced-colors:active){.publication-v2 .pub-life.life-detail{background:Canvas;color:CanvasText}.life-detail::before,.life-detail .life-poster::before,.life-detail .life-travel-prologue::before,.life-detail .life-book-prologue::before,.life-detail .life-coda::before{display:none}.life-detail .life-image-failed{background:Canvas;color:CanvasText}.life-detail .life-escape{position:static;filter:none}.life-detail .life-leaving,.life-detail .life-escape,.life-detail .life-existence,.life-detail .life-faraway,.life-detail .life-coda p>span:last-child{color:CanvasText;mix-blend-mode:normal}}
-@media print{.life-detail .life-paper-runtime,.life-detail .life-travel-runtime,.life-detail .life-books-runtime,.life-detail .life-gallery-tools{display:none}.life-detail .life-paper-static,.life-detail .life-native-strip,.life-detail .life-books-static{visibility:visible!important}.life-detail .life-gallery-section{break-inside:avoid}}
+@media print{.life-detail .life-paper-runtime,.life-detail .life-travel-runtime,.life-detail .life-books-runtime,.life-detail .life-gallery-tools,.life-detail .life-paper-hint{display:none!important}.life-detail .life-paper-static,.life-detail .life-native-strip,.life-detail .life-books-static{visibility:visible!important}.life-detail .life-gallery-section{break-inside:avoid}}

@@ -384,7 +384,8 @@ const PaperCrumple = ({
     hit.disabled = true;
     hit.dataset.held = 'false';
     hit.setAttribute('aria-pressed', 'false');
-    const initialRect = root.getBoundingClientRect();
+    // CSS-rotated collage sheets still render in their untransformed local space.
+    const initialRect = { width: root.clientWidth, height: root.clientHeight };
     const initialWidth = Math.max(1, finite(width, 320));
     const initialHeight = Math.max(1, finite(height, 400));
     const initialScale = Math.min(
@@ -767,7 +768,7 @@ const PaperCrumple = ({
     }
 
     function resize() {
-      const rect = root!.getBoundingClientRect();
+      const rect = { width: root!.clientWidth, height: root!.clientHeight };
       viewportWidth = Math.max(1, rect.width);
       viewportHeight = Math.max(1, rect.height);
       scale =
@@ -875,11 +876,17 @@ const PaperCrumple = ({
       wake();
     }
 
+    function localPointer(event: PointerEvent) {
+      // The native offsets already invert ancestor CSS rotation, including capture.
+      const translation = new DOMMatrixReadOnly(hit!.style.transform);
+      return { x: event.offsetX + translation.m41, y: event.offsetY + translation.m42 };
+    }
+
     function pointerDown(event: PointerEvent) {
       if (!ready || options.current.disabled || held || event.button !== 0 || !event.isPrimary) return;
-      const rect = root!.getBoundingClientRect();
-      pointerX = lastX = event.clientX - rect.left;
-      pointerY = lastY = event.clientY - rect.top;
+      const point = localPointer(event);
+      pointerX = lastX = point.x;
+      pointerY = lastY = point.y;
       setPointer(pointerX, pointerY);
       sheet.updateMatrixWorld(true);
       const intersection = raycaster.intersectObjects([front, back], false)[0];
@@ -904,10 +911,10 @@ const PaperCrumple = ({
 
     function pointerMove(event: PointerEvent) {
       if (!held || event.pointerId !== pointerId || !options.current.draggable) return;
-      const rect = root!.getBoundingClientRect();
+      const point = localPointer(event);
       const now = performance.now();
-      const x = event.clientX - rect.left,
-        y = event.clientY - rect.top;
+      const x = point.x,
+        y = point.y;
       const dt = Math.max(0.008, (now - lastMove) / 1000);
       speedX = (x - lastX) / dt;
       speedY = (y - lastY) / dt;

@@ -19,14 +19,14 @@ class EffectBoundary extends Component<{ children: ReactNode; onFailure: () => v
 }
 
 /** Do not load graphics engines until their own region is actually visible. */
-function useEnhancement(ref: RefObject<HTMLDivElement | null>, enabled: boolean, webgl: boolean, desktopOnly = false) {
+function useEnhancement(ref: RefObject<HTMLDivElement | null>, enabled: boolean, webgl: boolean) {
   const [visible, setVisible] = useState(false);
   const [capable, setCapable] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const node = ref.current;
     if (!node || !enabled) return;
-    const query = matchMedia(desktopOnly ? '(min-width: 701px) and (pointer: fine) and (prefers-reduced-motion: no-preference)' : '(prefers-reduced-motion: no-preference)');
+    const query = matchMedia('(prefers-reduced-motion: no-preference)');
     let supported: boolean | undefined;
     let intersects = false;
     const update = () => {
@@ -56,7 +56,7 @@ function useEnhancement(ref: RefObject<HTMLDivElement | null>, enabled: boolean,
       node.removeEventListener('webglcontextlost', onLoss, true);
       node.removeEventListener('error', onLoss, true);
     };
-  }, [enabled, webgl, desktopOnly, ref]);
+  }, [enabled, webgl, ref]);
   return { enhanced: enabled && visible && capable && !failed, fail: () => setFailed(true) };
 }
 
@@ -72,20 +72,59 @@ function WallImage({ src, alt, width, height, className, decorative = false }: {
   return failed ? <span className={`${className || ''} life-wall-failed`} role="img" aria-label={`${alt}，图片暂时无法加载`} /> : <img className={className} src={src} alt={decorative ? '' : alt} aria-hidden={decorative || undefined} width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
-function PaperWall({ active, reducedMotion, previewBlocked }: MotionState) {
+const wallPapers = [
+  { id: 'city', src: '/publication/samples/landscape.jpg', alt: '云下的城市与草地', width: 1280, height: 415, seed: 5 },
+  { id: 'tree', src: '/publication/samples/nga-pine-study.jpg', alt: '松树的铅笔线条', width: 600, height: 1057, seed: 9 },
+  { id: 'sea', src: '/publication/samples/shore.jpg', alt: '海岸、海浪与岩石', width: 1280, height: 956, seed: 13 },
+] as const;
+
+function WallPaper({ paper, active, reducedMotion, previewBlocked }: MotionState & { paper: typeof wallPapers[number] }) {
   const root = useRef<HTMLDivElement>(null);
-  const { enhanced, fail } = useEnhancement(root, active && !reducedMotion, true, true);
+  const { enhanced, fail } = useEnhancement(root, active && !reducedMotion, true);
   const [state, setState] = useState('flat');
-  return <div className="life-paper-wall">
-    <figure className="life-wall-print life-wall-city"><WallImage src="/publication/samples/landscape.jpg" alt="云下的城市与草地" width={1280} height={415} /></figure>
-    <figure className="life-wall-print life-wall-tree"><WallImage src="/publication/samples/nga-pine-study.jpg" alt="松树的铅笔线条" width={600} height={1057} /></figure>
-    <div className="life-wall-print life-wall-sea">
-      <div ref={root} className="life-crumple-stage" data-enhanced={enhanced} data-paper-state={state}>
-        <WallImage className="life-paper-static" src="/publication/samples/shore.jpg" alt="海岸、海浪与岩石" decorative={enhanced} width={1280} height={956} />
-        {enhanced && <div className="life-paper-runtime"><EffectBoundary onFailure={fail}><Suspense fallback={null}><PaperCrumple src="/publication/samples/shore.jpg" alt="海岸的纸张" interactionLabel="海岸纸张：按住鼠标或空格、Enter 揉皱，松开留下浅折痕；方向键移动，Escape 复原。" width={500} height={374} style={{ height: '100%' }} imageFit="cover" releaseBehavior="creased" crumpleAmount={0.58} creaseStrength={0.1} crumpleDuration={1.25} releaseDuration={1.2} foldCount={7} detail={34} rotation={0} seed={13} shadowOpacity={0.045} paperColor="#eeeee5" roughness={1} disabled={previewBlocked} onStateChange={setState} onError={fail} /></Suspense></EffectBoundary></div>}
-        {enhanced && <span className="life-paper-hint" aria-hidden="true">按住，让纸张留下折痕</span>}
-      </div>
+  const [size, setSize] = useState({ width: 0, height: 0, mobile: false });
+  useEffect(() => { if (!enhanced) setState('flat'); }, [enhanced]);
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize({ width, height, mobile: matchMedia('(max-width: 700px)').matches });
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  // Preserve the existing full-bleed city print and top-aligned, uncropped drawing.
+  const paperHeight = paper.id === 'tree' ? Math.min(size.height, size.width * paper.height / paper.width) : size.height;
+  const paperWidth = paper.id === 'tree' ? paperHeight * paper.width / paper.height : size.width;
+  return <div className={`life-wall-print life-wall-${paper.id}`}>
+    <div ref={root} className="life-crumple-stage" data-enhanced={enhanced} data-paper-state={state}>
+      <WallImage className="life-paper-static" {...paper} decorative={enhanced} />
+      {enhanced && size.width > 0 && <div className="life-paper-runtime" style={paper.id === 'tree' ? { height: paperHeight + 48 } : undefined}>
+        <EffectBoundary onFailure={fail}><Suspense fallback={null}>
+          <PaperCrumple src={paper.src} alt={paper.alt}
+            interactionLabel={`${paper.alt}：按住揉成纸团并拖动，松开留下浅折痕；键盘按住空格或 Enter，方向键移动，Escape 复原。`}
+            width={paper.id === 'sea' && !size.mobile ? 500 : paperWidth} height={paper.id === 'sea' && !size.mobile ? 374 : paperHeight}
+            style={{ height: '100%' }} imageFit="cover" releaseBehavior="creased"
+            crumpleAmount={1} creaseStrength={0.1} crumpleDuration={1.25} releaseDuration={1.2}
+            foldCount={7} detail={34} rotation={0} seed={paper.seed} shadowOpacity={0.045}
+            paperColor="#eeeee5" roughness={1} disabled={previewBlocked}
+            onStateChange={setState} onError={fail} />
+        </Suspense></EffectBoundary>
+      </div>}
     </div>
+  </div>;
+}
+
+function PaperWall(motion: MotionState) {
+  return <div className="life-paper-wall">
+    {wallPapers.map(paper => <WallPaper key={paper.id} paper={paper} {...motion} />)}
+    {/* neat-annotations NW arrow + Phosphor hand; original paths, MIT notices in docs/licenses. */}
+    <span className="life-paper-hint" aria-hidden="true">
+      <svg className="life-hint-arrow" viewBox="0 0 46 38" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M40 32 C30 30 18 18 6 6" /><path d="M16 10 L6 6 L10 16" /></svg>
+      <svg className="life-hint-hand" viewBox="0 0 256 256" fill="currentColor"><path d="M188,80a27.79,27.79,0,0,0-13.36,3.4,28,28,0,0,0-46.64-11A28,28,0,0,0,80,92v20H68a28,28,0,0,0-28,28v12a88,88,0,0,0,176,0V108A28,28,0,0,0,188,80Zm12,72a72,72,0,0,1-144,0V140a12,12,0,0,1,12-12H80v24a8,8,0,0,0,16,0V92a12,12,0,0,1,24,0v28a8,8,0,0,0,16,0V92a12,12,0,0,1,24,0v28a8,8,0,0,0,16,0V108a12,12,0,0,1,24,0Z" /></svg>
+      <span>按一下？</span>
+    </span>
   </div>;
 }
 
@@ -138,7 +177,7 @@ export function LifeDetail({ onMedia, active, reducedMotion, previewBlocked, ima
     <header className="life-running-head"><span>05 / 生活</span><h2 id="life-title">Life, in pieces</h2><span>PLACES / PAGES</span></header>
     <div className="life-poster">
       <h3 className="life-departure"><span className="life-yearning">我渴望</span><span className="life-overprint"><span className="life-leaving">出发</span><span className="life-escape">逃离</span></span></h3>
-      <p className="life-existence" lang="en"><span>Being,</span><span>Dasein,</span><span>Existence</span></p>
+      <p className="life-existence" lang="en"><span>Being<span className="life-comma">,</span></span><span>Dasein<span className="life-comma">,</span></span><span>Existence</span></p>
       <p className="life-self-fragment"><span>断了线的</span><span>存在本身</span></p>
       <p className="life-self-return">穿过，又穿过，又穿过</p>
       <PaperWall {...motion} />

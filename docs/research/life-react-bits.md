@@ -24,6 +24,7 @@
 7. Accordion 方向键计算 next 后同时更新 active 与真实 DOM 焦点，避免焦点停在旧面板导致连续方向键重复选择同一索引；保留 onFocus 与原 GSAP 展开算法。
 8. PaperCrumple 新增可选 `interactionLabel` 作为纸面按钮的完整 aria-label，方便外层传入中文操作说明；未提供时保留原英文说明，不改变交互与焦点样式。
 9. FlexCarousel 新增 `focusKey?: string` 并传给根节点的 `data-focus-key`；AccordionGalleryItem 新增 `focusKey?: string` 并传给该图片的 active 放大按钮。用于现有历史记录恢复稳定识别 opener，避免弹层关闭后焦点被恢复 RAF 覆写为祖先章节。主页面使用 `life-travel-carousel` 和 `life-books-{image.id}`；不改变展开/动画算法。
+10. 2026-10-14 三纸接入：PaperCrumple 的场景尺寸改读未变换的 `clientWidth/Height`，指针改用事件原生 `offsetX/Y` 加当前按钮位移，避免父级 CSS 旋转后的包围盒放大画布、偏移命中位置。纸张求解、弹簧、shader、拖动和松开算法均未改，无新增公共参数。
 
 ## 外层接入约定
 
@@ -33,7 +34,17 @@
 
 原版已有 WebGL/纹理失败状态与原图 `<img>` 降级、离屏/后台暂停、reduced-motion、observer 和 GPU 资源清理；未重新实现。原图本身不可访问时，外层应响应 `onError` 并提供本地静态素材。`disabled` 禁止交互而非卸载，组件没有 `paused` 属性。
 
-纸面输入为 `touch-action:none`，`draggable=false` 也不会自动恢复手机纵滑；移动端采用静态纸张或在外层独立设计触摸适配。仅在接近视口时挂载一张主交互纸，其他拼贴保持静态；原版首次挂载会同步计算折叠路径。
+原版纸面输入为 `touch-action:none`，`draggable=false` 也不会自动恢复手机纵滑。LIFE 外层限定 `touch-action:pan-y`，保留原 Pointer Events 按住/拖动，浏览器开始纵滑时由原 pointercancel 释放纸面。三张纸各自按可见性挂载、失败降级，`crumpleAmount=1`、松开为 `creased`；保持 1.25s / 1.2s 时长、detail=34。原版首次挂载会同步计算折叠路径，静止时不持续渲染。
+
+城市纸尺寸跟随原 CSS 图片框，松树按原图比例顶端对齐，手机海岸纸匹配原静态尺寸。场景向外预留原组件的 24px 内边距，避免载入后图片缩小。外层/透明画布不截获点击，仅真实纸面按钮命中；静态图在对应 canvas ready 后才隐藏。无 WebGL、减少动态效果、单张图片或图形上下文失败保留各自的静态纸面。
+
+### 纸墙提示素材 / 2026-10-14
+
+- 抓握图标继续复用 [Phosphor hand-grabbing](https://github.com/phosphor-icons/core/blob/main/assets/regular/hand-grabbing.svg) 原始 regular SVG path。作者 Phosphor Icons；[MIT 许可原文](https://github.com/phosphor-icons/core/blob/main/LICENSE) 保存在 `docs/licenses/Phosphor-Icons-MIT.txt`。
+- 用户否定通用弯折箭头后，实际浏览并截图核对 [Knock AI 的 Try me now 提示](https://www.knock-ai.com/blog/how-to-increase-demo-requests-on-your-website) 与 [neat-annotations 演示](https://neat-annotations.syabro.com/)。前者仅用于观察图文提示关系，不复制其专有图形；后者采用细线、短弧与文字旁注。
+- 2026-10-14 直接提取 [neat-annotations.css](https://github.com/syabro/neat-annotations/blob/main/neat-annotations.css) 的 `.ann-nw::before` SVG：viewBox 46×38，原始两条 path 与 1.5px 圆端线保持不变，仅变为本页石墨色并缩小显示。作者 Maxim Syabro，[MIT 许可](https://github.com/syabro/neat-annotations/blob/main/LICENSE) 保存在 `docs/licenses/neat-annotations-MIT.txt`。未引入完整 CSS、字体或依赖。
+- 提示相对整面纸墙居中，不再锚定海岸图片；箭头桌面34×28px、手机24×20px。参考画面保存在 `output/playwright/life-hint-*-reference.png`。
+- 仅一组装饰性箭头/抓握图标＋“按一下？”，不截获输入；只在至少一张纸可交互时显示。按住与键盘的完整操作说明保留于每张纸的 aria-label。提示使用本地 Life Serif，桌面21px，手机14px。
 
 ### FlexCarousel
 
