@@ -227,6 +227,7 @@ export function useAudioController(config?: AudioConfig) {
   const toggleBgm = useCallback(() => engineRef.current?.toggle(), []);
   const playBgm = useCallback(() => { void engineRef.current?.play(); }, []);
   const pauseBgm = useCallback(() => engineRef.current?.pause(), []);
+  const setVideoDialogActive = useCallback((active: boolean) => engineRef.current?.setVideoDialogActive(active), []);
   const selectTrack = useCallback((id: string) => engineRef.current?.select(id, true), []);
   const stepTrack = useCallback((direction: number) => engineRef.current?.step(direction), []);
   const seekBgm = useCallback((position: number) => engineRef.current?.seek(position), []);
@@ -235,6 +236,6 @@ export function useAudioController(config?: AudioConfig) {
   return {
     sfxEnabled, bgmEnabled: bgm.requested, bgmState: bgm.status, bgm,
     tracks: visibleBgmTracks, currentTrack: visibleBgmTracks.find(track => track.id === bgm.trackId) ?? visibleBgmTracks[0],
-    playSfx, playDialogueBlip, toggleSfx, toggleBgm, playBgm, pauseBgm, selectTrack, stepTrack, seekBgm, setBgmVolume, readBgmFrame,
+    playSfx, playDialogueBlip, toggleSfx, toggleBgm, playBgm, pauseBgm, setVideoDialogActive, selectTrack, stepTrack, seekBgm, setBgmVolume, readBgmFrame,
   };
 }

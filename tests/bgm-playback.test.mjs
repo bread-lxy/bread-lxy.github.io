@@ -114,13 +114,48 @@ test('visibility resumes only previously playing audio; explicit pause cancels r
   engine.setHidden(true); engine.pause(); engine.setHidden(false);
   assert.equal(engine.getSnapshot().status, 'paused');
 });
-test('video playback pauses BGM and completion does not auto-resume it', async () => {
+test('an unrelated unmuted video pauses BGM without changing its old completion behavior', async () => {
   const { engine, sounds } = setup();
   await engine.play(); sounds[0].started(); engine.setVideoActive(true);
   assert.equal(engine.getSnapshot().status, 'paused');
   await engine.play(); assert.equal(engine.getSnapshot().requested, false);
   engine.setVideoActive(false); assert.equal(engine.getSnapshot().status, 'paused');
   await engine.play(); sounds[0].started(); assert.equal(engine.getSnapshot().status, 'playing');
+});
+test('a full-video dialog resumes only BGM the user had requested before opening it', async () => {
+  const { engine, sounds } = setup();
+  engine.setVideoDialogActive(true);
+  engine.setVideoDialogActive(false);
+  assert.equal(sounds.length, 0);
+
+  await engine.play(); sounds[0].started(); sounds[0].position = 41;
+  engine.setVideoDialogActive(true);
+  assert.equal(engine.getSnapshot().status, 'paused');
+  assert.equal(engine.getSnapshot().position, 41);
+  engine.setVideoActive(true);
+  engine.setVideoActive(false); // Pausing a video inside the open dialog keeps BGM quiet.
+  assert.equal(engine.getSnapshot().status, 'paused');
+  engine.setVideoDialogActive(false);
+  sounds[0].started();
+  assert.equal(engine.getSnapshot().status, 'playing');
+  assert.equal(sounds.at(-1).calls.at(-1)[0], 'play');
+
+  engine.setVideoDialogActive(true);
+  engine.pause(); // An explicit user pause cancels restoration.
+  engine.setVideoDialogActive(false);
+  assert.equal(engine.getSnapshot().status, 'paused');
+});
+test('an early video play event and a hidden tab preserve dialog restoration without audible overlap', async () => {
+  const { engine, sounds } = setup();
+  await engine.play(); sounds[0].started();
+  engine.setVideoActive(true); // Native play can arrive before the React dialog effect.
+  engine.setVideoDialogActive(true);
+  engine.setHidden(true);
+  engine.setVideoDialogActive(false);
+  engine.setVideoActive(false);
+  assert.equal(engine.getSnapshot().status, 'paused');
+  engine.setHidden(false); sounds[0].started();
+  assert.equal(engine.getSnapshot().status, 'playing');
 });
 test('load failure permits retry; blocked unlock respects user pause', async () => {
   const { engine, sounds } = setup();

@@ -15,3 +15,9 @@ export const studioFilmSamples: ContentItem[] = [
     media:{src:'/publication/samples/character-demo.webm',poster:'/publication/samples/character-tv.jpg',alt:'角色表情与动作实录'},
   },
 ];
+
+/** Both the lobby and the reading page select the same published videos. */
+export function selectStudioVideos(records: readonly ContentItem[]): ContentItem[] {
+  const realVideos = records.filter(item => item.primarySection === 'studio' && item.kind === 'video');
+  return realVideos.length ? realVideos : studioFilmSamples;
+}

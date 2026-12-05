@@ -107,6 +107,11 @@ export function PersonalArchive() {
   const activeSection=sectionById[state.activeWorld];
   const scene=homeScenes[state.activeWorld];
   const audio=useAudioController(activeSection.audio);
+  // Keep the user's BGM preference while a full video owns the sound output.
+  useLayoutEffect(()=>{
+    audio.setVideoDialogActive(mediaItem?.kind==='video');
+    return()=>audio.setVideoDialogActive(false);
+  },[audio.setVideoDialogActive,mediaItem?.kind]);
   const isHome=view.kind==="home";
   useBgmRhythm(selectorRef,audio.currentTrack,audio.readBgmFrame,audio.bgmState==='playing'&&audio.bgm.volume>0,isHome&&entryPhase==='lobby'&&state.mode==='lobby'&&!mediaItem&&!contactOpen,reducedMotion);
 
@@ -281,6 +286,9 @@ export function PersonalArchive() {
     if(options.replace) history.replaceState({...history.state,portfolio:entry},"",routeUrl(next));
     else history.pushState({portfolio:entry},"",routeUrl(next));
     applyLocation(false);
+    // pushState does not emit hashchange; galleries use this event to reveal a
+    // newly addressed slide without changing the browser's history behavior.
+    dispatchEvent(new Event('portfolio:navigate'));
     if(options.target) pendingRestore.current={scroll:0,target:options.target};
     if(options.handover&&pendingRestore.current)pendingRestore.current.handover=true;
   },[applyLocation,cancelTransition,closeGuide,savePosition]);
@@ -292,6 +300,13 @@ export function PersonalArchive() {
     const entry:Entry={...entryState(),key:`portfolio-${Date.now()}-${++serial.current}`,scroll:scrollY,version:2,mediaId:item.id};
     history.pushState({portfolio:entry},'',routeUrl(routeRef.current));applyLocation();
   },[savePosition,applyLocation]);
+  const navigateMedia=useCallback((item:ContentItem)=>{
+    const entry=entryState();
+    if(!entry?.mediaId)return;
+    mediaCache.current.set(item.id,item);
+    history.replaceState({...history.state,portfolio:{...entry,mediaId:item.id}},'',routeUrl(routeRef.current));
+    setMediaItem(item);
+  },[]);
   const closeMedia=useCallback(()=>{if(entryState()?.mediaId)history.back();else setMediaItem(null);},[]);
   const openContact=()=>{closeGuide(false);contactOpener.current=document.activeElement as HTMLElement|null;setContactOpen(true);setChibiOpen(false);};
   const rememberWorld=useCallback((world:SectionId)=>{
@@ -713,7 +728,7 @@ export function PersonalArchive() {
     {notice&&<p className="route-notice" role="status">{notice}</p>}
     <Publication onSection={onSection} onItem={openItem} onMedia={openMedia} onContact={openContact} onGuide={()=>setChibiOpen(v=>!v)} guideOpen={chibiOpen} reducedMotion={reducedMotion} active={state.mode==='content'} previewBlocked={!!mediaItem||contactOpen}/>
     {(scrolled||!isHome)&&<aside className={`chibi-guide avatar-guide ${chibiOpen?"is-open":""}`}><div id="quick-menu" className="chibi-menu" hidden={!chibiOpen}><p>想去哪个世界？</p><button onClick={returnHome}>HOME / 返回首页</button>{sections.map(s=><button key={s.id} onClick={()=>onSection(s.id)}>{s.index} — {s.label}</button>)}<button onClick={onResume}>简历 ↗</button><button onClick={openContact}>联系 ↗</button></div><button ref={chibiButtonRef} className="chibi-character avatar-character" onClick={()=>setChibiOpen(v=>!v)} aria-expanded={chibiOpen} aria-controls="quick-menu" aria-label="快捷目录"><span className="avatar-crop"><img src={heroCharacterAssets.posterUrl} alt="原创角色头像导览"/></span><i>{chibiOpen?'×':'目录'}</i></button></aside>}
-    {mediaItem&&<PublicationMediaDialog key={mediaItem.id} item={mediaItem} onClose={closeMedia} opener={openerRef.current}/>}
+    {mediaItem&&<PublicationMediaDialog item={mediaItem} onNavigate={navigateMedia} onClose={closeMedia} opener={openerRef.current}/>}
     {contactOpen&&<ContactDialog onClose={()=>setContactOpen(false)} opener={contactOpener.current}/>}
     <footer className="site-footer"><span><b>XUEYING LU</b> / PERSONAL SPACE</span><span>文字与原创内容 © 卢雪莹 · 素材权利归各自权利人</span><button onClick={returnHome}>回到首页 ↑</button></footer>
   </main>;

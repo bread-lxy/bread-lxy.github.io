@@ -30,6 +30,9 @@ export class BgmPlayback {
   private resumeAfterVisibility = false;
   private disposed = false;
   private videoActive = false;
+  private videoDialogActive = false;
+  private resumeAfterVideoDialog = false;
+  private interruptedBeforeDialog = false;
   private listeners = new Set<() => void>();
   private snapshot: BgmSnapshot;
   private tracks: readonly BgmTrack[];
@@ -70,9 +73,16 @@ export class BgmPlayback {
     this.sound = null; this.soundId = undefined;
     previous?.unload();
   }
+  private resumeWhenMediaAllows() {
+    if (this.disposed || this.hidden || this.videoActive || this.videoDialogActive) return;
+    if (!this.resumeAfterVisibility && !this.resumeAfterVideoDialog) return;
+    this.resumeAfterVisibility = false;
+    this.resumeAfterVideoDialog = false;
+    void this.play();
+  }
   async play() {
     const track = this.current();
-    if (this.disposed || this.hidden || this.videoActive) return;
+    if (this.disposed || this.hidden || this.videoActive || this.videoDialogActive) return;
     if (!track || !this.playable(track)) { this.update({ status: 'unavailable', requested: false }); return; }
     const request = ++this.requestVersion;
     if (this.snapshot.status === 'error') this.release();
@@ -84,7 +94,7 @@ export class BgmPlayback {
     const generation = this.generation;
     try {
       const createSound = await this.loadFactory();
-      if (this.disposed || generation !== this.generation || request !== this.requestVersion || !this.snapshot.requested || this.hidden) return;
+      if (this.disposed || generation !== this.generation || request !== this.requestVersion || !this.snapshot.requested || this.hidden || this.videoDialogActive) return;
       const live = () => !this.disposed && generation === this.generation && this.sound === sound;
       const sound: BgmSound = createSound({
         src: [track.asset!.src], html5: true, preload: false, autoplay: false, loop: false, volume: this.snapshot.volume,
@@ -92,7 +102,7 @@ export class BgmPlayback {
         onplay: (id) => {
           if (!live()) return;
           this.soundId = id;
-          if (!this.snapshot.requested || this.hidden || this.videoActive) { sound.pause(id); return; }
+          if (!this.snapshot.requested || this.hidden || this.videoActive || this.videoDialogActive) { sound.pause(id); return; }
           this.update({ status: 'playing', duration: sound.duration() });
         },
         onend: () => {
@@ -104,7 +114,7 @@ export class BgmPlayback {
           if (!live() || !this.snapshot.requested) return;
           this.update({ status: 'blocked' });
           sound.once('unlock', () => {
-            if (live() && this.snapshot.requested && !this.hidden && !this.videoActive) this.soundId = sound.play(this.soundId);
+            if (live() && this.snapshot.requested && !this.hidden && !this.videoActive && !this.videoDialogActive) this.soundId = sound.play(this.soundId);
           });
         },
       });
@@ -120,6 +130,8 @@ export class BgmPlayback {
   pause() {
     this.requestVersion++;
     this.resumeAfterVisibility = false;
+    this.resumeAfterVideoDialog = false;
+    this.interruptedBeforeDialog = false;
     this.poll();
     const wasLoading = this.snapshot.status === 'loading';
     const wasIdle = this.snapshot.status === 'off';
@@ -131,7 +143,7 @@ export class BgmPlayback {
   select(trackId: string, start = false) {
     const track = this.tracks.find(value => value.id === trackId);
     if (!track || this.disposed) return;
-    this.requestVersion++; this.resumeAfterVisibility = false; this.release();
+    this.requestVersion++; this.resumeAfterVisibility = false; this.resumeAfterVideoDialog = false; this.interruptedBeforeDialog = false; this.release();
     this.save('personal-archive-bgm-track', track.id);
     this.update({ trackId, position: 0, duration: 0, requested: false, status: this.playable(track) ? 'off' : 'unavailable' });
     if (start) void this.play();
@@ -162,16 +174,45 @@ export class BgmPlayback {
     if (hidden === this.hidden) return;
     this.hidden = hidden;
     if (hidden) {
-      const resume = this.snapshot.status === 'playing';
-      this.pause(); this.resumeAfterVisibility = resume;
-    } else if (this.resumeAfterVisibility) {
-      this.resumeAfterVisibility = false; void this.play();
-    }
+      const resume = this.snapshot.status === 'playing' || this.resumeAfterVisibility;
+      const dialogResume = this.resumeAfterVideoDialog;
+      const earlyVideo = this.interruptedBeforeDialog;
+      this.pause();
+      this.resumeAfterVisibility = resume;
+      this.resumeAfterVideoDialog = dialogResume;
+      this.interruptedBeforeDialog = earlyVideo;
+    } else this.resumeWhenMediaAllows();
   }
   setVideoActive(active: boolean) {
     if (active === this.videoActive) return;
     this.videoActive = active;
-    if (active) this.pause(); // Video completion never auto-resumes background music.
+    if (active) {
+      // A video can emit `play` before React reports its dialog. Keep the
+      // previous BGM intent long enough for that dialog to claim it.
+      const wasRequested = this.snapshot.requested;
+      if (wasRequested) {
+        const dialogResume = this.resumeAfterVideoDialog;
+        const visibilityResume = this.resumeAfterVisibility;
+        this.pause();
+        this.resumeAfterVideoDialog = dialogResume;
+        this.resumeAfterVisibility = visibilityResume;
+        if (!this.videoDialogActive) this.interruptedBeforeDialog = true;
+      }
+    } else {
+      if (!this.videoDialogActive) this.interruptedBeforeDialog = false;
+      this.resumeWhenMediaAllows();
+    }
+  }
+  setVideoDialogActive(active: boolean) {
+    if (active === this.videoDialogActive) return;
+    this.videoDialogActive = active;
+    if (active) {
+      const resume = this.snapshot.requested || this.resumeAfterVisibility || this.resumeAfterVideoDialog || this.interruptedBeforeDialog;
+      if (this.snapshot.requested) this.pause();
+      this.resumeAfterVideoDialog = resume;
+      this.resumeAfterVisibility = false;
+      this.interruptedBeforeDialog = false;
+    } else this.resumeWhenMediaAllows();
   }
   pageHide() { this.pause(); this.release(); }
   dispose() { this.pause(); this.disposed = true; this.release(); this.listeners.clear(); }

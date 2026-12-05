@@ -1,5 +1,5 @@
-/* VIDEO and Illustration share one material wall. Keep the last CRTs intact;
-   the short breathing space belongs to the artwork, not a new page. */
+/* VIDEO and Illustration share the same dust wall; artwork takes visual focus
+   after the final CRT without a new background or a forced scroll transition. */
 .publication-v2 .pub-studio{
   background:#08090e url('/publication/tv-wall/dust-wall.webp') center center / 1536px auto no-repeat fixed;
 }
@@ -8,8 +8,6 @@
 .studio-video-scene::before,.studio-video-scene::after{display:none}
 .video-wall{padding-bottom:95px}
 
-/* Year / paired views / bottom-right entry: the editorial rhythm observed in
-   Concept Navi, with the detail always identified as a crop of the same work. */
 .illustration-scene{
   position:relative;z-index:2;color:#f0edf0;
   padding:26px 0 clamp(95px,11vw,155px);
@@ -29,11 +27,16 @@
 }
 .illustration-subanchor{height:0}
 .illustration-heading:focus-visible,.illustration-subanchor:focus-visible{outline:none}
+
+/* Each row is one independent work group. Slide width follows the real image
+   aspect ratio; the next image can peek into view without cropping either. */
 .illustration-gallery{display:flex;flex-direction:column;gap:clamp(44px,5vw,78px)}
 .illustration-row{
   display:grid;grid-template-columns:minmax(70px,10%) minmax(0,1fr);
   column-gap:clamp(12px,1.8vw,26px);min-width:0;align-items:start;
 }
+.illustration-row.is-undated{grid-template-columns:minmax(0,1fr)}
+.illustration-row.is-undated .illustration-row-meta{display:none}
 .illustration-row-meta{padding-top:8px;min-width:0}
 .illustration-year{
   display:block;color:#d1ced4;
@@ -41,18 +44,27 @@
   letter-spacing:-.04em;white-space:nowrap;
 }
 .illustration-image-column{min-width:0}
-.illustration-pair{
-  display:flex;gap:clamp(9px,1.15vw,17px);height:clamp(345px,30vw,440px);
-  min-width:0;align-items:stretch;
+.illustration-viewport{
+  --illustration-rail-height:clamp(345px,30vw,440px);
+  width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scrollbar-width:thin;scrollbar-color:#c3c1d07a transparent;
+  overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;
+}
+.illustration-viewport:focus-visible{outline:2px solid #f6f1e8;outline-offset:3px}
+.illustration-row[data-enhanced="true"] .illustration-viewport{overflow:hidden;scroll-snap-type:none}
+.illustration-track{
+  display:flex;align-items:center;gap:clamp(9px,1.15vw,17px);
+  height:var(--illustration-rail-height);min-width:0;
+}
+.illustration-slide{
+  position:relative;flex:0 0 min(calc(var(--illustration-rail-height) * var(--art-ratio)),82%);
+  min-width:0;height:auto;aspect-ratio:var(--art-ratio);scroll-snap-align:start;
 }
 .illustration-image-button{
-  position:relative;display:block;min-width:0;height:100%;padding:0;border:0;
+  position:relative;display:block;width:100%;height:auto;aspect-ratio:var(--art-ratio);padding:0;border:0;
   background:#11141a;color:inherit;cursor:zoom-in;overflow:hidden;
-  flex:1 1 0%;box-shadow:0 0 0 1px #abb0bd52,0 18px 45px #0009;
+  box-shadow:0 0 0 1px #abb0bd52,0 18px 45px #0009;
 }
-.illustration-main{flex-grow:1.08}
-.illustration-detail{flex-grow:.92}
-.illustration-pair.is-single .illustration-main{flex:1}
 .illustration-image-button:focus-visible,.illustration-detail-link:focus-visible{
   outline:3px solid #f6f1e8;outline-offset:4px;z-index:4;
 }
@@ -60,11 +72,7 @@
 .illustration-row-1 .illustration-image-plane{background:#1b1825}
 .illustration-row-2 .illustration-image-plane{background:#262521}
 .illustration-row-3 .illustration-image-plane{background:#24282a}
-.illustration-image-plane>img{display:block;width:100%;height:100%;object-fit:contain}
-.illustration-detail .illustration-image-plane>img{
-  object-fit:cover;object-position:var(--detail-x) var(--detail-y);
-  transform:scale(var(--detail-scale));transform-origin:var(--detail-x) var(--detail-y);
-}
+.illustration-image-plane>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
 .illustration-signal{
   position:absolute;inset:0;pointer-events:none;opacity:0;
   background:#bbc0c928 url('/publication/tv-wall/analog-snow.webp') center / 320px auto repeat;
@@ -74,6 +82,7 @@
   display:flex;align-items:end;justify-content:space-between;gap:14px;
   min-height:52px;padding:9px 0 0;
 }
+.illustration-gallery-real .illustration-row-footer{justify-content:flex-end}
 .illustration-sample-mark{
   color:#afafba;font:400 clamp(10px,.9vw,12px)/1.4 var(--album-sans);
   letter-spacing:.04em;
@@ -90,8 +99,8 @@
 }
 .illustration-detail-link:hover .illustration-arrow,.illustration-detail-link:focus-visible .illustration-arrow{transform:translate(4px,-4px)}
 .illustration-image-missing{
-  min-height:260px;display:grid;place-items:center;border:1px solid #d8d5e055;
-  color:#d9d5df;font:14px/1.6 var(--album-sans);
+  width:100%;height:100%;min-height:260px;display:grid;place-items:center;
+  border:1px solid #d8d5e055;color:#d9d5df;font:14px/1.6 var(--album-sans);
 }
 .publication-media-dialog .media-sample-note:has(+.media-sample-source){padding-bottom:4px}
 .publication-media-dialog .media-sample-source{
@@ -104,7 +113,7 @@
   .video-wall{padding-bottom:110px}
   .illustration-scene{padding-top:23px}
   .illustration-heading{margin-bottom:19px}
-  .illustration-pair{height:clamp(300px,35vw,375px)}
+  .illustration-viewport{--illustration-rail-height:clamp(300px,35vw,375px)}
 }
 @media(max-width:700px){
   .publication-v2 .pub-studio{background-position:center center;background-size:auto max(100svh,900px)}
@@ -117,9 +126,9 @@
   .illustration-row{display:block}
   .illustration-row-meta{padding:0;margin-bottom:8px}
   .illustration-year{font-size:20px}
-  .illustration-pair{height:clamp(255px,76vw,340px);gap:7px}
-  .illustration-main{flex-grow:2.45}
-  .illustration-detail{flex-grow:.82}
+  .illustration-viewport{--illustration-rail-height:clamp(220px,72vw,320px)}
+  .illustration-track{gap:7px}
+  .illustration-slide{flex-basis:min(calc(var(--illustration-rail-height) * var(--art-ratio)),82%)}
   .illustration-row-footer{min-height:44px;padding-top:6px}
   .illustration-sample-mark{max-width:53%;font-size:10px;line-height:1.4;color:#d0cdd5}
   .illustration-detail-link{font-size:14px;min-height:37px;gap:16px}
@@ -141,6 +150,9 @@
 @media print{
   .publication-v2 .pub-studio{background:white;color:black}
   .illustration-scene,.illustration-title-line,.illustration-heading>p,.illustration-detail-link{color:black}
+  .illustration-viewport{overflow:visible!important}
+  .illustration-track{height:auto;flex-wrap:wrap}
+  .illustration-slide{height:240px;flex-basis:45%}
   .illustration-image-button{box-shadow:none}
   .illustration-signal{display:none}
 }

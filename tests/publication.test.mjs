@@ -31,7 +31,18 @@ test('each work has one canonical owner, with no fabricated portfolio entries',(
   assert.equal(new Set(publicationItems.map(i=>i.id)).size,publicationItems.length);
   assert.deepEqual(ownedBy('sand-ai'),[]);
   for(const item of publicationItems)if(item.ownerId)assert.ok(publicationById[item.ownerId]);
-  assert.equal(publicationItems.filter(i=>['studio','life'].includes(i.primarySection)).length,0);
+  assert.deepEqual(publicationItems.filter(i=>i.primarySection==='studio').map(i=>i.id),[
+    'studio-art-01','studio-art-02','studio-art-03',
+    'studio-art-04','studio-art-05','studio-art-06','studio-art-07','studio-art-08','studio-art-09',
+    'studio-video-drama','studio-video-alavox','studio-video-03','studio-video-04','studio-video-05',
+  ]);
+  assert.equal(publicationItems.filter(i=>i.primarySection==='life').length,0);
+});
+test('every Studio illustration belongs to one of the three authored rows',()=>{
+  const artworks=publishedIn('studio').filter(item=>item.kind==='image');
+  assert.ok(artworks.length>=3);
+  assert.ok(artworks.every(item=>[1,2,3].includes(item.studioRow)),artworks.map(item=>`${item.id}:${item.studioRow}`).join(', '));
+  assert.deepEqual([1,2,3].map(row=>artworks.find(item=>item.studioRow===row)?.id),['studio-art-01','studio-art-02','studio-art-03']);
 });
 test('legacy item destinations and resume resolve to visible canonical prose',()=>{
   assert.equal(readingTarget({kind:'resume'}),'experience');

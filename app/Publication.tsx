@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { profile, sections, safeContentUrl, projectStatus, type ContentItem } from '../content/site';
 import { publicationById, publicationItems, publishedIn } from '../content/publication';
-import { studioFilmSamples } from '../content/studio-media';
+import { selectStudioVideos, studioFilmSamples } from '../content/studio-media';
 import { routeHash, type SectionId } from './world-machine';
 import { Modal } from './ContentViews';
 import { ShaderExhibit } from './ShaderExhibit';
@@ -79,12 +79,12 @@ function Projects({onItem,onMedia,reducedMotion}:Pick<Actions,'onItem'|'onMedia'
 }
 function Studio({onMedia,reducedMotion,active,previewBlocked}:Pick<Actions,'onMedia'>&{reducedMotion:boolean;active:boolean;previewBlocked:boolean}){
   const real=publicationItems.filter(i=>i.primarySection==='studio');
-  const images=real.filter(i=>i.kind==='image'),videos=real.filter(i=>i.kind==='video');
+  const images=real.filter(i=>i.kind==='image'),videos=selectStudioVideos(publicationItems);
   return <section id="studio" tabIndex={-1} className="pub-chapter pub-studio pub-anchor" aria-labelledby="studio-title" data-publication-section="studio">
     <div className="studio-video-scene">
       <span id="studio-motion" className="pub-anchor studio-video-anchor"/><span id="studio-play" className="pub-anchor studio-video-anchor"/>
       <header className="studio-video-heading"><div className="studio-video-kicker"><span>04 / 创作</span></div><h2 id="studio-title">VIDEO</h2><div className="studio-video-meta"><span>手书/MEME</span><span>TOOLS：AE/PR/剪映</span><span>ps：传统古法特效/剪辑扣帧手艺人，AE自虐者</span></div></header>
-      <PublicationTvWall records={videos.length?videos:filmSamples} onMedia={onMedia} reducedMotion={reducedMotion} active={active} previewBlocked={previewBlocked}/>
+      <PublicationTvWall records={videos} onMedia={onMedia} reducedMotion={reducedMotion} active={active} previewBlocked={previewBlocked}/>
     </div>
     <IllustrationGallery items={images.length?images:artSamples} sample={!images.length} onMedia={onMedia} reducedMotion={reducedMotion} active={active}/>
   </section>;
@@ -116,9 +116,29 @@ export function Publication({onSection,onItem,onMedia,onContact,onGuide,guideOpe
   </div>;
 }
 
-export function PublicationMediaDialog({item,onClose,opener}:{item:ContentItem;onClose:()=>void;opener:HTMLElement|null}){
-  const [failed,setFailed]=useState(false);const src=safeContentUrl(item.media?.src),poster=safeContentUrl(item.media?.poster),href=safeContentUrl(item.href);
-  return <Modal title={item.title} onClose={onClose} opener={opener} className="publication-media-dialog"><div className="publication-clean-media">
-    {failed?<p role="status">素材暂时无法加载。请稍后重试。</p>:item.kind==='video'&&item.source==='local'&&src?<video src={src} poster={poster} controls playsInline autoPlay preload="metadata" onError={()=>setFailed(true)}/>:src&&item.kind!=='video'?<img src={src} alt={item.media?.alt||item.title} onError={()=>setFailed(true)}/>:href?<a className="pub-link" href={href} target="_blank" rel="noopener noreferrer">在原平台观看 ↗</a>:<p>媒体尚未收录。</p>}
-  </div>{item.id.startsWith('sample-')&&item.primarySection!=='life'&&<><p className="media-sample-note">{item.description}</p>{item.id.startsWith('sample-art-')&&href&&<a className="media-sample-source" href={href} target="_blank" rel="noopener noreferrer">{item.linkLabel||'查看馆藏与来源'} ↗</a>}</>}</Modal>;
+export function PublicationMediaDialog({item,onNavigate,onClose,opener}:{item:ContentItem;onNavigate:(item:ContentItem)=>void;onClose:()=>void;opener:HTMLElement|null}){
+  const [failedSrc,setFailedSrc]=useState<string|null>(null);
+  const src=safeContentUrl(item.media?.src),mobileSrc=safeContentUrl(item.media?.mobileSrc),poster=safeContentUrl(item.media?.poster),href=safeContentUrl(item.href);
+  const failed=!!src&&failedSrc===src;
+  const row=item.kind==='image'&&item.primarySection==='studio'?item.studioRow:undefined;
+  const siblings=row?publicationItems.filter(candidate=>candidate.kind==='image'&&candidate.primarySection==='studio'&&candidate.studioRow===row):[];
+  const currentIndex=siblings.findIndex(candidate=>candidate.id===item.id);
+  const showGalleryControls=currentIndex>=0&&siblings.length>1;
+  useEffect(()=>{
+    if(!showGalleryControls)return;
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      if(event.key==='ArrowLeft'&&currentIndex>0){event.preventDefault();onNavigate(siblings[currentIndex-1]);}
+      if(event.key==='ArrowRight'&&currentIndex<siblings.length-1){event.preventDefault();onNavigate(siblings[currentIndex+1]);}
+    };
+    window.addEventListener('keydown',onKeyDown);
+    return()=>window.removeEventListener('keydown',onKeyDown);
+  },[showGalleryControls,currentIndex,item.id,onNavigate]);
+  return <Modal title={item.title} onClose={onClose} opener={opener} className={`publication-media-dialog${showGalleryControls?' has-gallery-controls':''}`}><div className="publication-clean-media">
+    {failed?<p role="status">素材暂时无法加载。请稍后重试。</p>:item.kind==='video'&&item.source==='local'&&src?mobileSrc?<video key={item.id} poster={poster} controls playsInline autoPlay preload="metadata" onError={event=>{if(event.target===event.currentTarget&&event.currentTarget.error)setFailedSrc(src)}}><source src={mobileSrc} media="(max-width: 700px)"/><source src={src}/></video>:<video key={item.id} src={src} poster={poster} controls playsInline autoPlay preload="metadata" onError={event=>{if(event.target===event.currentTarget&&event.currentTarget.error)setFailedSrc(src)}}/>:src&&item.kind!=='video'?<img key={item.id} src={src} alt={item.media?.alt||item.title} onError={()=>setFailedSrc(src)}/>:href?<a className="pub-link" href={href} target="_blank" rel="noopener noreferrer">在原平台观看 ↗</a>:<p>媒体尚未收录。</p>}
+  </div>{showGalleryControls&&<nav className="publication-gallery-controls" aria-label="同组插画切换">
+    <button type="button" onClick={()=>onNavigate(siblings[currentIndex-1])} disabled={currentIndex===0} aria-label="上一张图片">←</button>
+    <span aria-live="polite">{String(currentIndex+1).padStart(2,'0')} / {String(siblings.length).padStart(2,'0')}</span>
+    <button type="button" onClick={()=>onNavigate(siblings[currentIndex+1])} disabled={currentIndex===siblings.length-1} aria-label="下一张图片">→</button>
+  </nav>}{item.id.startsWith('sample-')&&item.primarySection!=='life'&&<><p className="media-sample-note">{item.description}</p>{item.id.startsWith('sample-art-')&&href&&<a className="media-sample-source" href={href} target="_blank" rel="noopener noreferrer">{item.linkLabel||'查看馆藏与来源'} ↗</a>}</>}</Modal>;
 }

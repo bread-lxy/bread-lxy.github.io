@@ -12,10 +12,16 @@ test('canonical content ids, slugs, section and relationships are valid',()=>{
   assert.equal(items.filter(i=>i.id==='eval-studio').length,1);
   for(const id of [...homeConfig.featuredIds,...homeConfig.experienceIds])assert.ok(itemById[id]);
 });
-test('no internal links, telephone, fabricated studio works or stale school status',()=>{
+test('no internal links, telephone, stale school status or invented artwork metadata',()=>{
   const source=JSON.stringify(items);
   assert.doesNotMatch(source,/sandaii\.cn|feishu\.cn|153[- ]?2182|本科至今|已公开上线/);
-  assert.equal(items.filter(i=>i.primarySection==='studio'||i.primarySection==='life').length,0);
+  assert.deepEqual(items.filter(i=>i.primarySection==='studio').map(i=>i.id),[
+    'studio-art-01','studio-art-02','studio-art-03',
+    'studio-art-04','studio-art-05','studio-art-06','studio-art-07','studio-art-08','studio-art-09',
+    'studio-video-drama','studio-video-alavox','studio-video-03','studio-video-04','studio-video-05',
+  ]);
+  assert.ok(items.filter(i=>i.primarySection==='studio'&&i.kind==='image').every(i=>i.year===''));
+  assert.equal(items.filter(i=>i.primarySection==='life').length,0);
   assert.equal(itemById['housing-expectations'].role,'共同第一作者');
   assert.equal(itemById.director.status,'prototype');
   assert.equal(itemById.yama.status,'contribution');

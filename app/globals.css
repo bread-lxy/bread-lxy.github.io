@@ -1,4 +1,10 @@
 @import "tailwindcss";
+/* Preserve exclusions for unrelated projects and QA artifacts. */
+@source not "../anime-portfolio-app";
+@source not "../task_state/starter_backup";
+@source not "../outputs";
+@source not "../output";
+@source not "../.playwright-mcp";
 :root{--ink:#090b1a;--paper:#f4f3ef;--muted:#a7aec5;--accent:#75efcc;--secondary:#ff5aae;--font-display:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;--font-ui:var(--font-geist-mono,Consolas),monospace;--gutter:clamp(24px,5.4vw,96px)}
 *{box-sizing:border-box}
 html{background:var(--ink);scroll-behavior:smooth;scrollbar-gutter:stable}

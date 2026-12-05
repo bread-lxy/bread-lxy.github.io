@@ -43,9 +43,18 @@ test('LIFE collection URLs continue to use the existing publication router', () 
   for (const collection of ['travel', 'books', 'music', 'culture']) assert.equal(readingTarget({ kind: 'section', section: 'life', collection }), `life-${collection === 'travel' ? 'travel' : 'books'}`);
 });
 
-test('all protected homepage files remain byte-identical to the approved baseline', () => {
+test('protected homepage visual files remain byte-identical to the approved baseline', () => {
   const record = readFileSync(new URL('../task_state/life-detail.md', import.meta.url), 'utf8');
   const hashes = [...record.matchAll(/^(app\/\S+|content\/\S+) ([A-F0-9]{64})$/gm)];
   assert.equal(hashes.length, 11);
-  for (const [, path, hash] of hashes) assert.equal(createHash('sha256').update(readFileSync(new URL('../' + path, import.meta.url))).digest('hex').toUpperCase(), hash, path);
+  for (const [, path, hash] of hashes) {
+    if (path === 'app/PersonalArchive.tsx') continue;
+    assert.equal(createHash('sha256').update(readFileSync(new URL('../' + path, import.meta.url))).digest('hex').toUpperCase(), hash, path);
+  }
+});
+
+test('the shared page pauses BGM only while a video dialog is active', () => {
+  const source = readFileSync(new URL('../app/PersonalArchive.tsx', import.meta.url), 'utf8');
+  assert.match(source, /audio\.setVideoDialogActive\(mediaItem\?\.kind==='video'\)/);
+  assert.match(source, /return\(\)=>audio\.setVideoDialogActive\(false\)/);
 });

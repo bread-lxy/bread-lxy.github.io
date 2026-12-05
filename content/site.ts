@@ -2,7 +2,23 @@ import type { SectionId } from "../app/world-machine";
 import type { CharacterPoseId } from "../app/character/types";
 export type { CharacterAction, CharacterAssets, CharacterRendererProps } from "../app/character/types";
 
-export type ContentMedia = { src: string; alt: string; poster?: string; width?: number; height?: number };
+export type ContentMedia = {
+  /** The complete image or video opened after a deliberate click. */
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  /** Smaller artwork used in the page; src remains the complete view. */
+  displaySrc?: string;
+  /** Width descriptors let the browser choose a suitable artwork file. */
+  displaySrcSet?: string;
+  /** A still frame and a short, silent loop for the television wall. */
+  poster?: string;
+  previewSrc?: string;
+  /** Optional smaller complete video for narrow screens. */
+  mobileSrc?: string;
+};
+export type ImageDetailView = { x: `${number}%`; y: `${number}%`; scale: number };
 export type AudioConfig = { bgm?: string; select?: string; confirm?: string; tap?: string };
 type BaseItem = {
   id: string; slug: string; primarySection: SectionId; title: string; eyebrow: string;
@@ -10,8 +26,8 @@ type BaseItem = {
   media?: ContentMedia; href?: string; linkLabel?: string; relatedIds?: string[];
   details?: Array<{ label: string; text: string }>; characterIds?: string[]; collection?: string;
 };
-export type ImageItem = BaseItem & { kind: "image"; category: "fan-art" | "original" | "study" };
-export type VideoItem = BaseItem & { kind: "video"; source: "local" | "external" };
+export type ImageItem = BaseItem & { kind: "image"; category: "fan-art" | "original" | "study" | "unclassified"; studioRow?: 1 | 2 | 3; detailView?: ImageDetailView };
+export type VideoItem = BaseItem & { kind: "video"; source: "local" | "external"; studioTvSlot?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 };
 export type ProjectItem = BaseItem & { kind: "project"; status: "in-use" | "implemented" | "prototype" | "contribution" };
 export type ArchiveItem = BaseItem & { kind: "archive"; category: "books" | "travel" | "music" | "culture" };
 export type ExperienceItem = BaseItem & { kind: "experience"; category: "education" | "internship"; organisation: string; role: string };
@@ -31,6 +47,20 @@ export const profile = {
 };
 const mint = "#75efcc", pink = "#ff5aae", violet = "#b49aff", blue = "#8ec6ff";
 export const items: ContentItem[] = [
+  {id:"studio-art-01",slug:"studio-art-01",primarySection:"studio",kind:"image",category:"unclassified",studioRow:1,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,detailView:{x:"52%",y:"35%",scale:1.45},media:{src:"/publication/artwork/studio-art-01-full.webp",displaySrc:"/publication/artwork/studio-art-01-480.webp",displaySrcSet:"/publication/artwork/studio-art-01-480.webp 480w, /publication/artwork/studio-art-01-968.webp 968w",alt:"红色背景中，戴浅色兜帽的人物将红布递向画面前方",width:968,height:1064}},
+  {id:"studio-art-02",slug:"studio-art-02",primarySection:"studio",kind:"image",category:"unclassified",studioRow:2,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,detailView:{x:"55%",y:"38%",scale:1.38},media:{src:"/publication/artwork/studio-art-02-full.webp",displaySrc:"/publication/artwork/studio-art-02-640.webp",displaySrcSet:"/publication/artwork/studio-art-02-640.webp 640w, /publication/artwork/studio-art-02-1280.webp 1280w",alt:"白色背景中的两个人物，一人身穿黄色外衣，另一人身穿红色外衣",width:1566,height:1510}},
+  {id:"studio-art-03",slug:"studio-art-03",primarySection:"studio",kind:"image",category:"unclassified",studioRow:3,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,detailView:{x:"53%",y:"42%",scale:1.32},media:{src:"/publication/artwork/studio-art-03-full.webp",displaySrc:"/publication/artwork/studio-art-03-480.webp",displaySrcSet:"/publication/artwork/studio-art-03-480.webp 480w, /publication/artwork/studio-art-03-784.webp 784w",alt:"白色背景中的两位 Q 版人物手牵手，左侧有粉色对话框",width:784,height:590}},
+  {id:"studio-art-04",slug:"studio-art-04",primarySection:"studio",kind:"image",category:"unclassified",studioRow:1,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/artwork/studio-art-04-full.webp",displaySrc:"/publication/artwork/studio-art-04-480.webp",displaySrcSet:"/publication/artwork/studio-art-04-480.webp 480w, /publication/artwork/studio-art-04-960.webp 960w",alt:"白发黄衣人物拥抱黑发红衣人物，前景有红色刀刃",width:1740,height:1280}},
+  {id:"studio-art-05",slug:"studio-art-05",primarySection:"studio",kind:"image",category:"unclassified",studioRow:1,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/artwork/studio-art-05-full.webp",displaySrc:"/publication/artwork/studio-art-05-480.webp",displaySrcSet:"/publication/artwork/studio-art-05-480.webp 480w, /publication/artwork/studio-art-05-960.webp 960w",alt:"白色背景中戴黑色帽子的灰发红衣人物",width:1308,height:1280}},
+  {id:"studio-art-06",slug:"studio-art-06",primarySection:"studio",kind:"image",category:"unclassified",studioRow:2,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/artwork/studio-art-06-full.webp",displaySrc:"/publication/artwork/studio-art-06-480.webp",displaySrcSet:"/publication/artwork/studio-art-06-480.webp 480w, /publication/artwork/studio-art-06-960.webp 960w",alt:"红色圆点背景中奔跑的人物和碎裂的爱心图案",width:2000,height:2001}},
+  {id:"studio-art-07",slug:"studio-art-07",primarySection:"studio",kind:"image",category:"unclassified",studioRow:2,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/artwork/studio-art-07-full.webp",displaySrc:"/publication/artwork/studio-art-07-480.webp",displaySrcSet:"/publication/artwork/studio-art-07-480.webp 480w, /publication/artwork/studio-art-07-960.webp 960w",alt:"白色背景中仰头的人物与蓝色漫画块面和文字",width:2000,height:1500}},
+  {id:"studio-art-08",slug:"studio-art-08",primarySection:"studio",kind:"image",category:"unclassified",studioRow:3,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/artwork/studio-art-08-full.webp",displaySrc:"/publication/artwork/studio-art-08-480.webp",displaySrcSet:"/publication/artwork/studio-art-08-480.webp 480w, /publication/artwork/studio-art-08-960.webp 960w",alt:"暗红色背景中的电视头角色与黑色披风",width:994,height:1326}},
+  {id:"studio-art-09",slug:"studio-art-09",primarySection:"studio",kind:"image",category:"unclassified",studioRow:3,title:"Illustration",eyebrow:"ILLUSTRATION",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/artwork/studio-art-09-full.webp",displaySrc:"/publication/artwork/studio-art-09-480.webp",displaySrcSet:"/publication/artwork/studio-art-09-480.webp 480w, /publication/artwork/studio-art-09-960.webp 960w",alt:"圣诞装饰中两个人物相拥，四周有卡通贴纸",width:1041,height:1314}},
+  {id:"studio-video-drama",slug:"studio-video-drama",primarySection:"studio",kind:"video",source:"local",studioTvSlot:0,title:"【地狱客栈/MEME】阿拉斯托的Drama",eyebrow:"MEME",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/videos/drama-full.mp4",mobileSrc:"/publication/videos/drama-mobile.mp4",previewSrc:"/publication/videos/drama-preview.mp4",poster:"/publication/videos/drama-poster.webp",alt:"蓝紫色背景中的阿拉斯托角色 MEME 影像",width:1280,height:720}},
+  {id:"studio-video-alavox",slug:"studio-video-alavox",primarySection:"studio",kind:"video",source:"local",studioTvSlot:1,title:"【地狱客栈/alavox/MEME】快点理理我嘛！ T^T（おつかれsummer）",eyebrow:"MEME",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/videos/alavox-full.mp4",mobileSrc:"/publication/videos/alavox-mobile.mp4",poster:"/publication/videos/alavox-poster.webp",alt:"黄色格纹背景中的电视头角色 MEME 影像",width:1920,height:1080}},
+  {id:"studio-video-03",slug:"studio-video-03",primarySection:"studio",kind:"video",source:"local",studioTvSlot:3,title:"视频 03",eyebrow:"VIDEO",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/videos/studio-video-03-full.mp4",mobileSrc:"/publication/videos/studio-video-03-mobile.mp4",poster:"/publication/videos/studio-video-03-poster.webp",alt:"深红背景中戴兜帽人物的黑白线稿视频",width:1280,height:720}},
+  {id:"studio-video-04",slug:"studio-video-04",primarySection:"studio",kind:"video",source:"local",studioTvSlot:2,title:"视频 04",eyebrow:"VIDEO",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/videos/studio-video-04-full.mp4",mobileSrc:"/publication/videos/studio-video-04-mobile.mp4",poster:"/publication/videos/studio-video-04-poster.webp",alt:"米黄色背景中的黑色线稿卡通人物视频",width:1280,height:720}},
+  {id:"studio-video-05",slug:"studio-video-05",primarySection:"studio",kind:"video",source:"local",studioTvSlot:7,title:"视频 05",eyebrow:"VIDEO",year:"",tags:[],description:"",accent:pink,media:{src:"/publication/videos/studio-video-05-full.mp4",mobileSrc:"/publication/videos/studio-video-05-mobile.mp4",poster:"/publication/videos/studio-video-05-poster.webp",alt:"红色背景中银发人物的线稿视频",width:1280,height:720}},
   {id:"ruc",slug:"ruc",primarySection:"experience",kind:"experience",category:"education",organisation:"中国人民大学",role:"财政金融学院 · 金融工程",title:"中国人民大学",eyebrow:"EDUCATION",year:"2022.09 入学",tags:["金融工程","国家奖学金"],description:"在金融工程的训练中，连接数学、数据分析与真实问题。",accent:blue,relatedIds:["housing-expectations"],details:[{label:"学习背景",text:"财政金融学院金融工程专业背景，获国家奖学金。"}]},
   {id:"cbs",slug:"cbs",primarySection:"experience",kind:"experience",category:"education",organisation:"哥本哈根商学院",role:"交换学习",title:"哥本哈根商学院",eyebrow:"EXCHANGE",year:"2024.09 — 2024.12",tags:["Copenhagen","OpenInnovation"],description:"与跨国团队探索城市水治理，参加 Sustainable Cities 项目并向 Ramboll 展示方案。",accent:blue,details:[{label:"交换与协作",text:"在 OpenInnovation 项目中，将可持续城市问题转化为方案，并与不同背景的同学共同完成展示。"}]},
   {id:"sand-ai",contribution:"参与多模态评测、评测平台建设与创意技术原型开发。",slug:"sand-ai",primarySection:"experience",kind:"experience",category:"internship",organisation:"Sand AI / VidMuse",role:"AI Agent 评测与工程实习",title:"Sand AI / VidMuse",eyebrow:"INTERNSHIP",year:"2026.04 — 2026.08",tags:["多模态评测","AI Coding"],description:"围绕 AI 视频 Agent，参与多模态评测、评测平台建设与创意技术原型开发。",accent:mint,relatedIds:["eval-studio","yama","director"],details:[{label:"工作内容",text:"建设评测工作台，组织可复现的模型比较，协作完成模型接入与创意工具原型。工程实现使用 Codex / Cursor 协作，并通过测试与浏览器检查验证改动。"}]},
