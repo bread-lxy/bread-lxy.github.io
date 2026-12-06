@@ -13,7 +13,9 @@ import './AccordionGallery.css';
 
 export interface AccordionGalleryItem {
   image: string;
-  aspectRatio?: string;
+  mediaWidth?: number;
+  mobileMediaWidth?: number;
+  srcSet?: string;
   label?: string;
   link?: string;
   alt?: string;
@@ -290,7 +292,7 @@ const AccordionGallery = ({
               panelRefs.current[i] = el;
             }}
             className={`ag-panel${isActive ? ' ag-panel--active' : ''}`}
-            style={{ borderRadius: `${radius}px`, aspectRatio: item.aspectRatio, backgroundImage: item.backdropImage ? `url("${item.backdropImage}")` : undefined }}
+            style={{ borderRadius: `${radius}px`, '--ag-item-media-width': item.mediaWidth ? `${item.mediaWidth}px` : undefined, '--ag-mobile-media-width': item.mobileMediaWidth ? `${item.mobileMediaWidth}px` : undefined, backgroundImage: item.backdropImage ? `url("${item.backdropImage}")` : undefined } as CSSProperties}
             id={item.id}
             data-content-id={item.contentId}
             data-focus-key={item.panelFocusKey}
@@ -314,7 +316,7 @@ const AccordionGallery = ({
               >
                 {item.failed
                   ? <span className="ag-panel__missing" role="status">图片暂时无法加载</span>
-                  : <img src={item.image} alt={item.alt || item.label || ''} loading="lazy" decoding="async" draggable={false} onError={item.onImageError} onLoad={event => item.onImageLoad?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} />}
+                  : <img src={item.image} srcSet={item.srcSet} sizes="(max-width: 700px) 380px, 700px" alt={item.alt || item.label || ''} loading="lazy" decoding="async" draggable={false} onError={item.onImageError} onLoad={event => item.onImageLoad?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} />}
               </span>
               <span className="ag-panel__overlay" aria-hidden="true" />
             </span>

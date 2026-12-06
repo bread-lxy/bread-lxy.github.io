@@ -63,7 +63,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--ag-media-size);
+  transform: translate(-50%, -50%);
+  width: var(--ag-item-media-width, var(--ag-media-size));
   height: 100%;
   filter: grayscale(var(--ag-gray));
   will-change: transform, filter;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import AccordionGallery, { type AccordionGalleryItem } from './vendor/react-bits/AccordionGallery';
 import gsap from 'gsap';
 import { safeContentUrl, type ContentItem, type ImageItem } from '../content/site';
@@ -22,10 +22,14 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [activePanelIndex, setActivePanelIndex] = useState(0);
   const [requestedIndex, setRequestedIndex] = useState<number | null>(null);
   const [activeIndexToken, setActiveIndexToken] = useState(0);
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
-  const [measuredRatios, setMeasuredRatios] = useState<Record<string, string>>({});
+  const [measuredRatios, setMeasuredRatios] = useState<Record<string, number>>({});
+  const [railWidth, setRailWidth] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [mobile, setMobile] = useState(false);
   const scrollFrame = useRef(0);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedIndex = useRef<number | null>(null);
@@ -34,6 +38,7 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
   const hasYear = group.some(item => !!item.year);
   const onActiveChange = useCallback((next: number) => {
     setSelectedIndex(next);
+    setActivePanelIndex(next);
     if (revealTimer.current) clearTimeout(revealTimer.current);
     // React Bits expands the panel over 0.55s. Once its width settles, show
     // the complete selected artwork inside the mobile horizontal rail.
@@ -55,6 +60,22 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
     cancelAnimationFrame(scrollFrame.current);
     if (revealTimer.current) clearTimeout(revealTimer.current);
   }, []);
+  useLayoutEffect(() => {
+    const gallery = viewport.current?.querySelector<HTMLElement>('.accordion-gallery');
+    if (!gallery) return;
+    const measure = () => {
+      const width = gallery.getBoundingClientRect().width;
+      setRailWidth(previous => Math.abs(previous - width) < .5 ? previous : width);
+      const visibleWidth = viewport.current?.clientWidth || 0;
+      setViewportWidth(previous => Math.abs(previous - visibleWidth) < .5 ? previous : visibleWidth);
+      setMobile(window.matchMedia('(max-width: 700px)').matches);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(gallery);
+    addEventListener('resize', measure);
+    return () => { observer.disconnect(); removeEventListener('resize', measure); };
+  }, [groupKey]);
   const updateFromScroll = () => {
     cancelAnimationFrame(scrollFrame.current);
     scrollFrame.current = requestAnimationFrame(() => {
@@ -98,6 +119,7 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
       }
       setRequestedIndex(target);
       setSelectedIndex(target);
+      setActivePanelIndex(target);
       requestAnimationFrame(() => {
         const rail = viewport.current;
         const panel = document.getElementById(`item-${group[target].id}`);
@@ -117,11 +139,28 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
     };
   }, [groupKey]);
 
+  // Match each picture's own width to the shared row height. React Bits then
+  // changes the visible window width while the picture itself stays still.
+  const gap = 12;
+  const imageRatio = (item: ImageItem) => measuredRatios[item.id]
+    || (item.media?.width && item.media?.height ? item.media.width / item.media.height : 4 / 3);
+  const activeAspect = imageRatio(group[Math.min(activePanelIndex, group.length - 1)]);
+  const rowHeight = mobile ? Math.min(280, Math.max(190, Math.floor((viewportWidth || 340) / activeAspect))) : 460;
+  const smallestPictureWidth = rowHeight * Math.min(...group.map(imageRatio));
+  const rowMaxWidth = group.length === 1
+    ? Math.min(1120, Math.round(smallestPictureWidth))
+    : Math.min(1120, Math.round(smallestPictureWidth * (1 + (group.length - 1) / 1.25) + gap * (group.length - 1)));
+  const visibleRailWidth = railWidth || (mobile ? Math.max(600, group.length * 200) : rowMaxWidth);
+  const activePictureWidth = rowHeight * activeAspect;
+  const expandRatio = Math.min(.9, Math.max(.2, activePictureWidth / Math.max(1, visibleRailWidth - gap * (group.length - 1))));
+
   const galleryItems: AccordionGalleryItem[] = group.map(item => {
     const image = safeContentUrl(item.media?.displaySrc) || safeContentUrl(item.media?.src) || '';
     return {
       image,
-      aspectRatio: measuredRatios[item.id] || (item.media?.width && item.media?.height ? `${item.media.width} / ${item.media.height}` : '4 / 3'),
+      srcSet: item.media?.displaySrcSet,
+      mediaWidth: Math.round(rowHeight * imageRatio(item)),
+      mobileMediaWidth: Math.round(280 * imageRatio(item)),
       label: item.title,
       alt: item.media?.alt || item.title,
       id: `item-${item.id}`,
@@ -136,7 +175,7 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
       }),
       onImageLoad: (width, height) => {
         if (!width || !height || (item.media?.width === width && item.media?.height === height)) return;
-        const ratio = `${width} / ${height}`;
+        const ratio = width / height;
         setMeasuredRatios(previous => previous[item.id] === ratio ? previous : { ...previous, [item.id]: ratio });
       },
     };
@@ -155,6 +194,7 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
     data-illustration-row
     data-gallery-row={index}
     data-selected-index={selectedIndex}
+    style={{ maxWidth: `${rowMaxWidth}px` }}
   >
     <div className="illustration-row-meta">
       {selected?.year && (selected.year === '20XX'
@@ -162,7 +202,7 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
         : <time className="illustration-year">{selected.year}</time>)}
     </div>
     <div className="illustration-image-column">
-      <div ref={viewport} className="illustration-viewport" role="region" aria-label={`第 ${index} 行插画，左右滑动浏览`} onScroll={updateFromScroll} onFocusCapture={event => {
+      <div ref={viewport} className="illustration-viewport" style={{ '--illustration-row-height': `${rowHeight}px` } as CSSProperties} role="region" aria-label={`第 ${index} 行插画，左右滑动浏览`} onScroll={updateFromScroll} onFocusCapture={event => {
         const panel = (event.target as HTMLElement).closest<HTMLElement>('.ag-panel');
         if (!panel || !viewport.current?.contains(panel)) return;
         const focusedIndex = group.findIndex(item => panel.id === `item-${item.id}`);
@@ -176,10 +216,10 @@ function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
           activeIndex={requestedIndex ?? undefined}
           activeIndexToken={activeIndexToken}
           className="illustration-accordion"
-          height="auto"
-          gap={12}
+          height={rowHeight}
+          gap={gap}
           radius={0}
-          expandRatio={group.length > 3 ? .44 : .52}
+          expandRatio={expandRatio}
           duration={reducedMotion ? 0 : .55}
           tilt={0}
           parallax={0}

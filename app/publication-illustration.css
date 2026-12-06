@@ -10,6 +10,7 @@
 
 .illustration-scene{
   position:relative;z-index:2;color:#f0edf0;
+  width:100%;max-width:1120px;margin-inline:auto;
   padding:26px 0 clamp(95px,11vw,155px);
 }
 .illustration-heading{max-width:100%;margin:0 0 23px}
@@ -33,7 +34,7 @@
 .illustration-gallery{display:flex;flex-direction:column;gap:clamp(44px,5vw,78px)}
 .illustration-row{
   display:grid;grid-template-columns:minmax(70px,10%) minmax(0,1fr);
-  column-gap:clamp(12px,1.8vw,26px);min-width:0;align-items:start;
+  column-gap:clamp(12px,1.8vw,26px);width:100%;min-width:0;margin-inline:auto;align-items:start;
 }
 .illustration-row.is-undated{grid-template-columns:minmax(0,1fr)}
 .illustration-row.is-undated .illustration-row-meta{display:none}
@@ -80,21 +81,15 @@
   transition:transform .25s ease;
 }
 .illustration-detail-link:hover .illustration-arrow,.illustration-detail-link:focus-visible .illustration-arrow{transform:translate(4px,-4px)}
-/* The active drawing supplies the row's aspect ratio. React Bits still owns
-   panel widths and its GSAP flex-grow animation. */
+/* The React Bits panels keep their own media widths; hover reveals more of
+   the picture without scaling it. Each row has a measured width limit. */
 .illustration-scene .accordion-gallery.illustration-accordion{
-  min-width:max(100%,calc(var(--ag-count) * 320px));
-  max-width:none;
+  min-width:max(100%,calc(var(--ag-count) * 220px));max-width:none;
 }
 .illustration-scene .illustration-accordion .ag-panel{
   background-color:#11141a;
 }
-.illustration-scene .illustration-accordion .ag-panel--active{flex-grow:2.2}
-.illustration-scene .illustration-accordion .ag-panel__media{
-  width:100%;height:100%;transform:translate(-50%,-50%);
-}
-.illustration-scene .illustration-accordion .ag-panel__media img{object-fit:cover}
-.illustration-scene .illustration-accordion .ag-panel--active .ag-panel__media img{object-fit:contain}
+.illustration-scene .illustration-accordion .ag-panel__media{width:var(--ag-item-media-width,var(--ag-media-size));height:100%}
 .illustration-scene .illustration-accordion .ag-panel__overlay{background:#090a0e26}
 .illustration-scene .illustration-accordion .ag-panel--active .ag-panel__overlay{background:transparent}
 .illustration-scene .illustration-accordion .ag-panel__zoom{background:#090a0ec9}
@@ -119,16 +114,18 @@
   .illustration-title-line{font-size:clamp(50px,13.4vw,70px);letter-spacing:-.065em}
   .illustration-heading>p{font-size:14px;line-height:1.45;margin-top:5px!important;max-width:26em}
   .illustration-gallery{gap:48px}
-  .illustration-row{display:block}
+  .illustration-row{display:block;max-width:none!important}
   .illustration-row-meta{padding:0;margin-bottom:8px}
   .illustration-year{font-size:20px}
   .illustration-scene .accordion-gallery.illustration-accordion{
     min-width:max(100%,calc(var(--ag-count) * 200px));
+    max-width:none;
+    height:var(--illustration-row-height,280px)!important;
+    transition:height .55s ease;
     flex-direction:row!important;
     perspective:none;
   }
   .illustration-scene .illustration-accordion .ag-panel{min-height:0}
-  .illustration-scene .illustration-accordion .ag-panel__media{width:100%;height:100%}
   .illustration-row-footer{min-height:44px;padding-top:6px}
   .illustration-sample-mark{max-width:53%;font-size:10px;line-height:1.4;color:#d0cdd5}
   .illustration-detail-link{font-size:14px;min-height:37px;gap:16px}
@@ -137,8 +134,23 @@
 }
 @media(prefers-reduced-motion:reduce){
   .illustration-arrow{transition:none}
+  .illustration-scene .accordion-gallery.illustration-accordion{transition:none}
   .illustration-scene :is(.illustration-title-line>span,.illustration-heading>p,.illustration-row,.ag-panel__frame,.illustration-row-footer){
     transform:none!important;opacity:1!important;visibility:visible!important;clip-path:none!important;
+  }
+}
+@media(scripting:none){
+  .illustration-scene .illustration-accordion .ag-panel{
+    flex:0 0 var(--ag-item-media-width,var(--ag-media-size));
+  }
+}
+@media(scripting:none) and (max-width:700px){
+  .illustration-scene .accordion-gallery.illustration-accordion{height:280px!important}
+  .illustration-scene .illustration-accordion .ag-panel{
+    flex-basis:var(--ag-mobile-media-width,var(--ag-item-media-width));
+  }
+  .illustration-scene .illustration-accordion .ag-panel__media{
+    width:var(--ag-mobile-media-width,var(--ag-item-media-width));
   }
 }
 @media(forced-colors:active){
