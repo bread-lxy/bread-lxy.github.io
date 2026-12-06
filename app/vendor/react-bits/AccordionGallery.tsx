@@ -13,19 +13,29 @@ import './AccordionGallery.css';
 
 export interface AccordionGalleryItem {
   image: string;
+  aspectRatio?: string;
   label?: string;
   link?: string;
   alt?: string;
   focusKey?: string;
+  panelFocusKey?: string;
+  id?: string;
+  contentId?: string;
+  failed?: boolean;
+  onImageError?: () => void;
+  onImageLoad?: (width: number, height: number) => void;
+  backdropImage?: string;
 }
 
 export interface AccordionGalleryProps {
   items?: AccordionGalleryItem[];
   defaultIndex?: number;
+  activeIndex?: number;
+  activeIndexToken?: number;
   accentColor?: string;
   overlayColor?: string;
   textColor?: string;
-  height?: number;
+  height?: number | 'auto';
   gap?: number;
   radius?: number;
   expandRatio?: number;
@@ -40,6 +50,8 @@ export interface AccordionGalleryProps {
   grayscale?: boolean;
   className?: string;
   onSelect?: (item: AccordionGalleryItem, index: number) => void;
+  onActiveChange?: (index: number) => void;
+  onPanelClick?: (item: AccordionGalleryItem, index: number) => void;
 }
 
 const DEFAULT_ITEMS: AccordionGalleryItem[] = [
@@ -53,6 +65,8 @@ const DEFAULT_ITEMS: AccordionGalleryItem[] = [
 const AccordionGallery = ({
   items = DEFAULT_ITEMS,
   defaultIndex = 2,
+  activeIndex,
+  activeIndexToken,
   accentColor = '#ffffff',
   overlayColor = '#060010',
   textColor = '#ffffff',
@@ -70,7 +84,9 @@ const AccordionGallery = ({
   showLabels = true,
   grayscale = true,
   className = '',
-  onSelect
+  onSelect,
+  onActiveChange,
+  onPanelClick
 }: AccordionGalleryProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLElement | null)[]>([]);
@@ -177,7 +193,16 @@ const AccordionGallery = ({
     };
 
     measure();
-    const ro = new ResizeObserver(measure);
+    // An auto-height gallery changes height as panels expand. Only the measured
+    // axis matters here, so height-only resize notifications must not restart
+    // the upstream flex-grow timeline on every animation frame.
+    let measuredAxis = vertical ? el.getBoundingClientRect().height : el.getBoundingClientRect().width;
+    const ro = new ResizeObserver(() => {
+      const nextAxis = vertical ? el.getBoundingClientRect().height : el.getBoundingClientRect().width;
+      if (Math.abs(nextAxis - measuredAxis) < 0.5) return;
+      measuredAxis = nextAxis;
+      measure();
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [applyLayout, gap, count, expandRatio, vertical]);
@@ -186,6 +211,16 @@ const AccordionGallery = ({
     applyLayout(!firstRunRef.current);
     firstRunRef.current = false;
   }, [applyLayout]);
+
+  useEffect(() => {
+    onActiveChange?.(active);
+  }, [active, onActiveChange]);
+
+  useEffect(() => {
+    // Preserve the upstream hover state while accepting a deep-link selection.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (typeof activeIndex === 'number') setActive(Math.min(Math.max(activeIndex, 0), count - 1));
+  }, [activeIndex, activeIndexToken, count]);
 
   useEffect(
     () => () => {
@@ -199,9 +234,13 @@ const AccordionGallery = ({
   };
 
   const handleClick = (i: number, e: MouseEvent) => {
+    if (items[i]?.failed) return;
     if (i !== active) {
       e.preventDefault();
       setActive(i);
+    } else {
+      (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+      onPanelClick?.(items[i], i);
     }
   };
 
@@ -216,6 +255,10 @@ const AccordionGallery = ({
       const next = (i - 1 + count) % count;
       setActive(next);
       panelRefs.current[next]?.focus();
+    } else if ((e.key === 'Enter' || e.key === ' ') && onPanelClick && !items[i]?.failed) {
+      e.preventDefault();
+      if (i !== active) setActive(i);
+      else onPanelClick(items[i], i);
     }
   };
 
@@ -225,7 +268,8 @@ const AccordionGallery = ({
     '--ag-text': textColor,
     '--ag-gap': `${gap}px`,
     '--ag-radius': `${radius}px`,
-    height: vertical ? `${Math.round(height * 1.6)}px` : `${height}px`
+    '--ag-count': count,
+    height: height === 'auto' ? 'auto' : vertical ? `${Math.round(height * 1.6)}px` : `${height}px`
   } as CSSProperties;
 
   return (
@@ -246,7 +290,11 @@ const AccordionGallery = ({
               panelRefs.current[i] = el;
             }}
             className={`ag-panel${isActive ? ' ag-panel--active' : ''}`}
-            style={{ borderRadius: `${radius}px` }}
+            style={{ borderRadius: `${radius}px`, aspectRatio: item.aspectRatio, backgroundImage: item.backdropImage ? `url("${item.backdropImage}")` : undefined }}
+            id={item.id}
+            data-content-id={item.contentId}
+            data-focus-key={item.panelFocusKey}
+            data-disabled={item.failed || undefined}
             href={!onSelect ? item.link || undefined : undefined}
             onClick={e => handleClick(i, e)}
             onMouseEnter={() => handleEnter(i)}
@@ -264,11 +312,13 @@ const AccordionGallery = ({
                   mediaRefs.current[i] = el;
                 }}
               >
-                <img src={item.image} alt={item.alt || item.label || ''} draggable={false} />
+                {item.failed
+                  ? <span className="ag-panel__missing" role="status">图片暂时无法加载</span>
+                  : <img src={item.image} alt={item.alt || item.label || ''} loading="lazy" decoding="async" draggable={false} onError={item.onImageError} onLoad={event => item.onImageLoad?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} />}
               </span>
               <span className="ag-panel__overlay" aria-hidden="true" />
             </span>
-            {isActive && onSelect && (
+            {isActive && onSelect && !item.failed && (
               <button
                 type="button"
                 className="ag-panel__zoom"

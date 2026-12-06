@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import useEmblaCarousel from 'embla-carousel-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import AccordionGallery, { type AccordionGalleryItem } from './vendor/react-bits/AccordionGallery';
 import gsap from 'gsap';
 import { safeContentUrl, type ContentItem, type ImageItem } from '../content/site';
 import './publication-illustration.css';
@@ -13,126 +13,98 @@ const sampleCredits: Record<string, string> = {
   'sample-art-pine': '版式样片 · 非本人作品 · NGA / Public Domain',
 };
 
-function ArtworkSlide({ item, sample, first, onMedia, onSelect }: {
-  item: ImageItem;
-  sample: boolean;
-  first: boolean;
-  onMedia: (item: ContentItem) => void;
-  onSelect: () => void;
-}) {
-  const completeSrc = safeContentUrl(item.media?.src);
-  // The reading page uses the small derivative; the complete image belongs
-  // to the viewer opened after a click. Older layout samples have no derivative.
-  const displaySrc = safeContentUrl(item.media?.displaySrc) || completeSrc;
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  useEffect(() => setFailedSrc(null), [displaySrc]);
-  const failed = !displaySrc || failedSrc === displaySrc;
-  const width = item.media?.width;
-  const height = item.media?.height;
-  const ratio = width && height ? Math.max(.62, Math.min(1.78, width / height)) : 1;
-  const style = { '--art-ratio': ratio } as CSSProperties;
-
-  return <div
-    className="illustration-slide pub-anchor"
-    id={`item-${item.id}`}
-    tabIndex={-1}
-    style={style}
-    data-content-id={sample ? undefined : item.id}
-    data-illustration-slide
-    data-illustration-work
-  >
-    {failed ? <span className="illustration-image-missing" role="status">图片暂时无法加载</span> :
-      <button
-        className="illustration-image-button"
-        type="button"
-        onClick={() => onMedia(item)}
-        onFocus={onSelect}
-        onPointerEnter={onSelect}
-        data-focus-key={`media-${item.id}`}
-        aria-label={`查看完整图片：${item.media?.alt || item.title}`}
-      >
-        <span className="illustration-image-plane">
-          <img
-            src={displaySrc}
-            srcSet={sample ? undefined : item.media?.displaySrcSet}
-            sizes="(max-width: 700px) 78vw, (max-width: 1100px) 62vw, 55vw"
-            alt={item.media?.alt || item.title}
-            width={width}
-            height={height}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            onError={() => setFailedSrc(displaySrc)}
-          />
-        </span>
-        {first && <span className="illustration-signal" aria-hidden="true" />}
-      </button>}
-  </div>;
-}
-
-function ArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
+function AccordionArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
   group: ImageItem[];
   index: 1 | 2 | 3;
   sample: boolean;
   onMedia: (item: ContentItem) => void;
   reducedMotion: boolean;
 }) {
-  const [viewportRef, emblaApi] = useEmblaCarousel({
-    align: 'start',
-    containScroll: 'trimSnaps',
-    slidesToScroll: 1,
-    loop: false,
-    duration: reducedMotion ? 0 : 25,
-  });
   const viewport = useRef<HTMLDivElement>(null);
-  const connectViewport = useCallback((node: HTMLDivElement | null) => {
-    viewport.current = node;
-    viewportRef(node);
-  }, [viewportRef]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [requestedIndex, setRequestedIndex] = useState<number | null>(null);
+  const [activeIndexToken, setActiveIndexToken] = useState(0);
+  const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
+  const [measuredRatios, setMeasuredRatios] = useState<Record<string, string>>({});
+  const scrollFrame = useRef(0);
+  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedIndex = useRef<number | null>(null);
+  const groupKey = group.map(item => item.slug).join('|');
   const selected = group[Math.min(selectedIndex, group.length - 1)];
   const hasYear = group.some(item => !!item.year);
-  const groupKey = group.map(item => item.slug).join('|');
+  const onActiveChange = useCallback((next: number) => {
+    setSelectedIndex(next);
+    if (revealTimer.current) clearTimeout(revealTimer.current);
+    // React Bits expands the panel over 0.55s. Once its width settles, show
+    // the complete selected artwork inside the mobile horizontal rail.
+    revealTimer.current = setTimeout(() => {
+      const rail = viewport.current;
+      const panel = rail?.querySelectorAll<HTMLElement>('.ag-panel')[next];
+      if (!rail || !panel || rail.scrollWidth <= rail.clientWidth + 1) return;
+      const railBox = rail.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      if (panelBox.left >= railBox.left - 1 && panelBox.right <= railBox.right + 1) return;
+      rail.scrollTo({
+        left: rail.scrollLeft + panelBox.left - railBox.left - (rail.clientWidth - panelBox.width) / 2,
+        behavior: 'instant',
+      });
+    }, reducedMotion ? 0 : 580);
+  }, [reducedMotion]);
 
-  useEffect(() => {
-    if (!emblaApi) return;
-    const updateSelected = () => {
-      // More than one differently sized picture may be visible. The work
-      // nearest the track's leading edge owns the row's detail link.
-      if (emblaApi.canScrollPrev() && !emblaApi.canScrollNext()) {
+  useEffect(() => () => {
+    cancelAnimationFrame(scrollFrame.current);
+    if (revealTimer.current) clearTimeout(revealTimer.current);
+  }, []);
+  const updateFromScroll = () => {
+    cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = requestAnimationFrame(() => {
+      const rail = viewport.current;
+      if (!rail) return;
+      if (rail.scrollLeft > 0 && rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 2) {
         setSelectedIndex(group.length - 1);
         return;
       }
-      const edge = emblaApi.rootNode().getBoundingClientRect().left;
+      const edge = rail.getBoundingClientRect().left;
       let closest = 0;
       let distance = Number.POSITIVE_INFINITY;
-      emblaApi.slideNodes().forEach((slide, slideIndex) => {
-        const box = slide.getBoundingClientRect();
+      rail.querySelectorAll<HTMLElement>('.ag-panel').forEach((panel, panelIndex) => {
+        const box = panel.getBoundingClientRect();
         if (box.right <= edge + 1) return;
         const nextDistance = Math.abs(box.left - edge);
-        if (nextDistance < distance) { distance = nextDistance; closest = slideIndex; }
+        if (nextDistance < distance) { distance = nextDistance; closest = panelIndex; }
       });
       setSelectedIndex(closest);
-    };
-    emblaApi.on('select', updateSelected);
-    emblaApi.on('settle', updateSelected);
-    emblaApi.on('reInit', updateSelected);
-    updateSelected();
-    return () => {
-      emblaApi.off('select', updateSelected);
-      emblaApi.off('settle', updateSelected);
-      emblaApi.off('reInit', updateSelected);
-    };
-  }, [emblaApi, group.length]);
+    });
+  };
 
+  useEffect(() => {
+    // A different content group must retry images that failed in the previous group.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFailedIds(new Set());
+    setMeasuredRatios({});
+  }, [groupKey]);
   useLayoutEffect(() => {
-    if (!emblaApi) return;
     const showDeepLinkedWork = () => {
       const target = group.findIndex(item => location.hash === `#studio/item/${encodeURIComponent(item.slug)}`);
-      if (target >= 0) {
-        emblaApi.scrollTo(target, true);
-        setSelectedIndex(target);
+      if (target < 0) {
+        if (location.hash.startsWith('#studio/collection/') && openedIndex.current !== null) {
+          const restoreIndex = openedIndex.current;
+          openedIndex.current = null;
+          setSelectedIndex(restoreIndex);
+          setRequestedIndex(restoreIndex);
+          setActiveIndexToken(previous => previous + 1);
+        }
+        return;
       }
+      setRequestedIndex(target);
+      setSelectedIndex(target);
+      requestAnimationFrame(() => {
+        const rail = viewport.current;
+        const panel = document.getElementById(`item-${group[target].id}`);
+        if (!rail || !panel) return;
+        const left = panel.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft;
+        rail.scrollTo({ left: Math.max(0, left - (rail.clientWidth - panel.clientWidth) / 2), behavior: 'instant' });
+      });
     };
     showDeepLinkedWork();
     addEventListener('hashchange', showDeepLinkedWork);
@@ -143,16 +115,38 @@ function ArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
       removeEventListener('popstate', showDeepLinkedWork);
       removeEventListener('portfolio:navigate', showDeepLinkedWork);
     };
-  }, [emblaApi, groupKey]);
+  }, [groupKey]);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    if (emblaApi) {
-      if (event.key === 'ArrowRight') emblaApi.scrollNext();
-      else emblaApi.scrollPrev();
-    } else {
-      viewport.current?.scrollBy({ left: event.key === 'ArrowRight' ? 280 : -280, behavior: reducedMotion ? 'instant' : 'smooth' });
+  const galleryItems: AccordionGalleryItem[] = group.map(item => {
+    const image = safeContentUrl(item.media?.displaySrc) || safeContentUrl(item.media?.src) || '';
+    return {
+      image,
+      aspectRatio: measuredRatios[item.id] || (item.media?.width && item.media?.height ? `${item.media.width} / ${item.media.height}` : '4 / 3'),
+      label: item.title,
+      alt: item.media?.alt || item.title,
+      id: `item-${item.id}`,
+      contentId: sample ? undefined : item.id,
+      panelFocusKey: `media-${item.id}`,
+      failed: !image || failedIds.has(item.id),
+      onImageError: () => setFailedIds(previous => {
+        if (previous.has(item.id)) return previous;
+        const next = new Set(previous);
+        next.add(item.id);
+        return next;
+      }),
+      onImageLoad: (width, height) => {
+        if (!width || !height || (item.media?.width === width && item.media?.height === height)) return;
+        const ratio = `${width} / ${height}`;
+        setMeasuredRatios(previous => previous[item.id] === ratio ? previous : { ...previous, [item.id]: ratio });
+      },
+    };
+  });
+  const openAt = (itemIndex: number, restoreToPanel = false) => {
+    const item = group[itemIndex];
+    if (item && !galleryItems[itemIndex].failed) {
+      if (restoreToPanel) document.getElementById(`item-${item.id}`)?.focus({ preventScroll: true });
+      openedIndex.current = itemIndex;
+      onMedia(item);
     }
   };
 
@@ -161,7 +155,6 @@ function ArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
     data-illustration-row
     data-gallery-row={index}
     data-selected-index={selectedIndex}
-    data-enhanced={emblaApi ? 'true' : 'false'}
   >
     <div className="illustration-row-meta">
       {selected?.year && (selected.year === '20XX'
@@ -169,32 +162,41 @@ function ArtworkRow({ group, index, sample, onMedia, reducedMotion }: {
         : <time className="illustration-year">{selected.year}</time>)}
     </div>
     <div className="illustration-image-column">
-      <div
-        ref={connectViewport}
-        className="illustration-viewport"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={`第 ${index} 行插画，左右滑动浏览`}
-        tabIndex={group.length > 1 ? 0 : -1}
-        onKeyDown={onKeyDown}
-      >
-        <div className="illustration-track">
-          {group.map((item, slideIndex) => <ArtworkSlide
-            key={item.id}
-            item={item}
-            sample={sample}
-            first={index === 1 && slideIndex === 0}
-            onMedia={onMedia}
-            onSelect={() => setSelectedIndex(slideIndex)}
-          />)}
-        </div>
+      <div ref={viewport} className="illustration-viewport" role="region" aria-label={`第 ${index} 行插画，左右滑动浏览`} onScroll={updateFromScroll} onFocusCapture={event => {
+        const panel = (event.target as HTMLElement).closest<HTMLElement>('.ag-panel');
+        if (!panel || !viewport.current?.contains(panel)) return;
+        const focusedIndex = group.findIndex(item => panel.id === `item-${item.id}`);
+        if (focusedIndex < 0) return;
+        setSelectedIndex(focusedIndex);
+        setRequestedIndex(focusedIndex);
+      }}>
+        <AccordionGallery
+          items={galleryItems}
+          defaultIndex={0}
+          activeIndex={requestedIndex ?? undefined}
+          activeIndexToken={activeIndexToken}
+          className="illustration-accordion"
+          height="auto"
+          gap={12}
+          radius={0}
+          expandRatio={group.length > 3 ? .44 : .52}
+          duration={reducedMotion ? 0 : .55}
+          tilt={0}
+          parallax={0}
+          showLabels={false}
+          grayscale={false}
+          onActiveChange={onActiveChange}
+          onSelect={(_, itemIndex) => openAt(itemIndex, true)}
+          onPanelClick={(_, itemIndex) => openAt(itemIndex)}
+        />
+        {index === 1 && <span className="illustration-signal" aria-hidden="true" />}
       </div>
       <div className="illustration-row-footer">
         {sample && selected && <span className="illustration-sample-mark">{sampleCredits[selected.id] || '排版样片'}</span>}
-        {selected && <button
+        {selected && !galleryItems[selectedIndex].failed && <button
           className="illustration-detail-link"
           type="button"
-          onClick={() => onMedia(selected)}
+          onClick={() => openAt(selectedIndex)}
           data-focus-key={`media-link-${selected.id}`}
           data-active-id={selected.id}
           aria-label={`查看详情：${selected.media?.alt || selected.title}`}
@@ -236,7 +238,7 @@ export function IllustrationGallery({ items, sample, onMedia, reducedMotion, act
     const intro = node.querySelector<HTMLElement>('[data-illustration-intro]');
     const renderedRows = [...node.querySelectorAll<HTMLElement>('[data-illustration-row]')];
     const first = renderedRows[0];
-    const firstSlides = first ? [...first.querySelectorAll<HTMLElement>('.illustration-image-button')].slice(0, 2) : [];
+    const firstSlides = first ? [...first.querySelectorAll<HTMLElement>('.ag-panel__frame')].slice(0, 2) : [];
     const year = first?.querySelector<HTMLElement>('.illustration-year');
     const footer = first?.querySelector<HTMLElement>('.illustration-row-footer');
     const signal = first?.querySelector<HTMLElement>('.illustration-signal');
@@ -278,7 +280,6 @@ export function IllustrationGallery({ items, sample, onMedia, reducedMotion, act
     const headingObserver = new IntersectionObserver(enter, { rootMargin: '0px 0px -9% 0px', threshold: 0 });
     headingObserver.observe(first);
     const revealedLater = new Set<HTMLElement>();
-    let laterObserver: IntersectionObserver;
     const revealLater = (element: HTMLElement) => {
       if (document.hidden || revealedLater.has(element)) return;
       const rect = element.getBoundingClientRect();
@@ -287,7 +288,7 @@ export function IllustrationGallery({ items, sample, onMedia, reducedMotion, act
       laterObserver.unobserve(element);
       gsap.to(element, { y: 0, opacity: 1, duration: .67, ease: 'power3.out', onComplete: () => gsap.set(element, { clearProps: 'transform,opacity,visibility' }) });
     };
-    laterObserver = new IntersectionObserver(entries => {
+    const laterObserver = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) revealLater(entry.target as HTMLElement);
     }, { rootMargin: '0px 0px -11% 0px', threshold: 0 });
     later.forEach(element => laterObserver.observe(element));
@@ -314,7 +315,7 @@ export function IllustrationGallery({ items, sample, onMedia, reducedMotion, act
     <div id="studio-fan-art" className="pub-anchor illustration-subanchor" tabIndex={-1} />
     <div id="studio-study" className="pub-anchor illustration-subanchor" tabIndex={-1} />
     <div className={`illustration-gallery ${sample ? 'illustration-gallery-sample' : 'illustration-gallery-real'}`}>
-      {grouped.map(({ row, group }) => <ArtworkRow key={row} group={group} index={row} sample={sample} onMedia={onMedia} reducedMotion={reducedMotion} />)}
+      {grouped.map(({ row, group }) => <AccordionArtworkRow key={row} group={group} index={row} sample={sample} onMedia={onMedia} reducedMotion={reducedMotion} />)}
     </div>
   </div>;
 }

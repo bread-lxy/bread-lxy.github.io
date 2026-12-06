@@ -10,7 +10,7 @@ import {layoutStudioTvRecords} from './studio-tv-layout';
 const positions=[
   {desktop:[27,39,47,-1.1,9],mobile:[4,19,91,-1.1,9],ratio:'16/9',signal:'snow'},
   {desktop:[68,20,29,2.2,10],mobile:[46,40,57,2.8,10],ratio:'4/3',signal:'snow'},
-  {desktop:[-7,22,34,-3.3,4],mobile:[-16,7,58,-4,4],ratio:'4/3',signal:'snow'},
+  {desktop:[-7,22,34,-3.3,6],mobile:[-16,7,58,-4,4],ratio:'4/3',signal:'snow'},
   {desktop:[24,-8,31,1.6,3],mobile:[49,1,57,3,3],ratio:'4/3',signal:'off'},
   {desktop:[52,-9,23,-2.4,4],mobile:[-16,42,56,-4,4],ratio:'5/4',signal:'snow'},
   {desktop:[-13,45,40,2.8,5],mobile:[-7,61,60,3,5],ratio:'4/3',signal:'off'},

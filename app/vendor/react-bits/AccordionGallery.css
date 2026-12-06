@@ -83,6 +83,17 @@
   -webkit-user-drag: none;
 }
 
+.accordion-gallery .ag-panel__missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  color: var(--ag-text);
+  font: 14px/1.5 sans-serif;
+  text-align: center;
+}
+
 .accordion-gallery .ag-panel__overlay {
   position: absolute;
   inset: 0;
