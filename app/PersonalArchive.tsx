@@ -28,6 +28,7 @@ import type { TitleRiftPhase } from './TitleRiftOpening';
 import { RpgSettings } from "./RpgSettings";
 import { RpgDialogue } from './RpgDialogue';
 import { PageGuideDialogue } from './PageGuideDialogue';
+import { PixelGuideButton } from './PixelGuideButton';
 import { AlbumWordmark } from './AlbumWordmark';
 import { useExperienceHandover, syncExperienceHandover, wordmarkLayoutEvent } from './use-experience-handover';
 import { settleExperienceViewport } from './ExperienceNotes';
@@ -727,7 +728,7 @@ export function PersonalArchive() {
     <div className="transition-wipe" ref={transitionRef} aria-hidden="true"><span>{activeSection.index} / {activeSection.label}</span><b>{activeSection.english}</b></div>
     {notice&&<p className="route-notice" role="status">{notice}</p>}
     <Publication onSection={onSection} onItem={openItem} onMedia={openMedia} onContact={openContact} onGuide={()=>setChibiOpen(v=>!v)} guideOpen={chibiOpen} reducedMotion={reducedMotion} active={state.mode==='content'} previewBlocked={!!mediaItem||contactOpen}/>
-    {(scrolled||!isHome)&&<aside className={`chibi-guide avatar-guide ${chibiOpen?"is-open":""}`}><div id="quick-menu" className="chibi-menu" hidden={!chibiOpen}><p>想去哪个世界？</p><button onClick={returnHome}>HOME / 返回首页</button>{sections.map(s=><button key={s.id} onClick={()=>onSection(s.id)}>{s.index} — {s.label}</button>)}<button onClick={onResume}>简历 ↗</button><button onClick={openContact}>联系 ↗</button></div><button ref={chibiButtonRef} className="chibi-character avatar-character" onClick={()=>setChibiOpen(v=>!v)} aria-expanded={chibiOpen} aria-controls="quick-menu" aria-label="快捷目录"><span className="avatar-crop"><img src={heroCharacterAssets.posterUrl} alt="原创角色头像导览"/></span><i>{chibiOpen?'×':'目录'}</i></button></aside>}
+    {(scrolled||!isHome)&&<aside className={`chibi-guide pixel-guide ${chibiOpen?"is-open":""}`}><div id="quick-menu" className="chibi-menu" hidden={!chibiOpen}><p>想去哪个世界？</p><button onClick={returnHome}>HOME / 返回首页</button>{sections.map(s=><button key={s.id} aria-current={"section" in route&&route.section===s.id?"location":undefined} onClick={()=>onSection(s.id)}>{s.index} — {s.label}</button>)}<button onClick={onResume}>简历 ↗</button><button onClick={openContact}>联系 ↗</button></div><PixelGuideButton ref={chibiButtonRef} variant="floating" open={chibiOpen} reducedMotion={reducedMotion} onToggle={()=>setChibiOpen(v=>!v)}/></aside>}
     {mediaItem&&<PublicationMediaDialog item={mediaItem} onNavigate={navigateMedia} onClose={closeMedia} opener={openerRef.current}/>}
     {contactOpen&&<ContactDialog onClose={()=>setContactOpen(false)} opener={contactOpener.current}/>}
     <footer className="site-footer"><span><b>XUEYING LU</b> / PERSONAL SPACE</span><span>文字与原创内容 © 卢雪莹 · 素材权利归各自权利人</span><button onClick={returnHome}>回到首页 ↑</button></footer>

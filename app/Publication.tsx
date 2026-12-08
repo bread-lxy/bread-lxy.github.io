@@ -15,6 +15,7 @@ import {PublicationTvWall} from './PublicationTvWall';
 import './publication-tv.css';
 import {IllustrationGallery} from './IllustrationGallery';
 import { LifeDetail } from './LifeDetail';
+import { PixelGuideButton } from './PixelGuideButton';
 import { lifeImages } from '../content/life-detail';
 
 type Actions={onSection:(id:SectionId,collection?:string)=>void;onItem:(item:ContentItem)=>void;onMedia:(item:ContentItem)=>void;onContact:()=>void};
@@ -108,7 +109,7 @@ export function Publication({onSection,onItem,onMedia,onContact,onGuide,guideOpe
     return()=>{observer.disconnect();ambient.disconnect();document.removeEventListener('visibilitychange',visibility);removeEventListener('scroll',update);cancelAnimationFrame(frame);};
   },[]);
   return <div ref={root} className="publication" data-current-section={current} data-reading-view data-reduced-motion={reducedMotion}><span id="selected" className="pub-anchor" tabIndex={-1}/>
-    <nav className="publication-index" aria-label="正文目录"><span className="publication-index-label">CONTENTS /</span>{sections.map(s=><a href={routeHash({kind:'section',section:s.id})} key={s.id} aria-current={s.id===current?'location':undefined} onClick={e=>plainClick(e,()=>onSection(s.id))} data-focus-key={`reading-${s.id}`}><span>{s.index}</span>{s.label}</a>)}<span className="publication-index-end" aria-hidden="true">↙ SCROLL TO READ</span><button type="button" className="pub-guide-toggle" aria-label="快捷目录" aria-controls="quick-menu" aria-expanded={guideOpen} onClick={onGuide}><span><img src="/character/hero-v2/poster.png" alt=""/></span></button></nav>
+    <nav className="publication-index" aria-label="正文目录"><span className="publication-index-label">CONTENTS /</span>{sections.map(s=><a href={routeHash({kind:'section',section:s.id})} key={s.id} aria-current={s.id===current?'location':undefined} onClick={e=>plainClick(e,()=>onSection(s.id))} data-focus-key={`reading-${s.id}`}><span>{s.index}</span>{s.label}</a>)}<span className="publication-index-end" aria-hidden="true">↙ SCROLL TO READ</span><PixelGuideButton variant="compact" open={guideOpen} reducedMotion={reducedMotion} onToggle={onGuide}/></nav>
     <ExperienceNotes onItem={onItem} reducedMotion={reducedMotion||previewBlocked}/><Research onMedia={onMedia}/><Projects onItem={onItem} onMedia={onMedia} reducedMotion={reducedMotion||previewBlocked}/>
     {/* Only the accepted creative/paper chapters retain V2 art direction. */}
     <div className="publication-v2"><Studio onMedia={onMedia} reducedMotion={reducedMotion} active={active} previewBlocked={previewBlocked}/><LifeDetail onMedia={onMedia} reducedMotion={reducedMotion} active={active} previewBlocked={previewBlocked}/></div>
