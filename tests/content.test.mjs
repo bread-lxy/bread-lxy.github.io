@@ -21,6 +21,8 @@ test('no internal links, telephone, stale school status or invented artwork meta
     'studio-video-drama','studio-video-alavox','studio-video-03','studio-video-04','studio-video-05',
   ]);
   assert.ok(items.filter(i=>i.primarySection==='studio'&&i.kind==='image').every(i=>i.year===''));
+  assert.equal(itemById['studio-video-04'].title,'【神奇数字马戏团/手书/劣质】jax的无责任集合体');
+  assert.equal(itemById['studio-video-05'].title,"【摩登三国/陈曹（陈）手书】Wolf In Sheep's Clothing");
   assert.equal(items.filter(i=>i.primarySection==='life').length,0);
   assert.equal(itemById['housing-expectations'].role,'共同第一作者');
   assert.equal(itemById.director.status,'prototype');
