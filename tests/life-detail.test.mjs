@@ -4,37 +4,49 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { lifeImages, selectLifeCollection, lifeCollectionLimits } from '../content/life-detail.ts';
 import { readingTarget } from '../content/publication.ts';
+import { lifeScene } from '../content/life-scene.ts';
+import { travelPhotos, travelStripOrder } from '../content/travel-photos.ts';
 
-test('LIFE visual inventory is local, dimensioned and explicitly separated from personal records', () => {
-  assert.equal(lifeImages.length, 5);
+test('LIFE uses all 22 remaining travel photos and retains both book images', () => {
+  assert.equal(lifeImages.length, 24);
+  assert.equal(travelStripOrder.length, 22);
+  const reserved = new Set(['01', '02', '03', '04', '05', '06', '21', '29']);
+  assert.deepEqual([...travelStripOrder].sort(), Object.keys(travelPhotos).filter(id => !reserved.has(id)).sort());
+  assert.equal(new Set(travelStripOrder).size, 22);
   assert.equal(new Set(lifeImages.map(x => x.id)).size, lifeImages.length);
   for (const image of lifeImages) {
     assert.equal(image.primarySection, 'life');
     assert.ok(image.media.width > 0 && image.media.height > 0);
-    assert.ok(image.media.src.startsWith('/publication/samples/'));
+    assert.ok(image.media.src.startsWith(image.collection === 'travel' ? '/life/travel/' : '/publication/samples/'));
     assert.ok(readFileSync(new URL('../public' + image.media.src, import.meta.url)).length > 0);
     assert.doesNotMatch(JSON.stringify(image), /样片|待收录|占位|非本人/);
     assert.equal(image.year, '');
   }
+  assert.deepEqual(lifeImages.filter(image => image.collection === 'books').map(image => [image.id, image.media.src]), [
+    ['sample-pine', '/publication/samples/nga-pine-study.jpg'],
+    ['sample-pomegranate', '/publication/samples/cma-pomegranate-study.jpg'],
+  ]);
+  assert.deepEqual(lifeScene.papers.map(paper => paper.src), ['04', '05', '06', '03', '01', '02'].map(id => travelPhotos[id].media.displaySrc));
 });
 
-test('featured limits, order and expand condition work for large LIFE collections without mutation', () => {
-  assert.deepEqual(lifeCollectionLimits, { travel: 6, books: 4 });
+test('travel keeps every image in its strip while books retain their existing expansion rule', () => {
+  assert.deepEqual(lifeCollectionLimits, { books: 4 });
   for (const collection of ['travel', 'books']) {
     const base = lifeImages.find(x => x.collection === collection);
     const many = Array.from({ length: 36 }, (_, i) => ({ ...base, id: `fixture-${i}`, order: 36 - i, featured: i % 2 === 0 }));
     const before = JSON.stringify(many);
     const result = selectLifeCollection(many, collection);
-    assert.equal(result.featured.length, lifeCollectionLimits[collection]);
+    const expectedCount = collection === 'travel' ? 36 : 4;
+    assert.equal(result.featured.length, expectedCount);
     assert.equal(result.all.length, 36);
-    assert.equal(result.hasMore, true);
-    assert.ok(result.featured.every(x => x.featured));
+    assert.equal(result.hasMore, collection === 'books');
+    if (collection === 'books') assert.ok(result.featured.every(x => x.featured));
     assert.ok(result.all.every((x, i, xs) => !i || x.order >= xs[i - 1].order));
     assert.equal(JSON.stringify(many), before);
     const small = selectLifeCollection([base], collection);
     assert.equal(small.hasMore, false);
     assert.deepEqual(small.featured, [base]);
-    assert.equal(selectLifeCollection(many.map(x => ({ ...x, featured: false })), collection).featured.length, lifeCollectionLimits[collection]);
+    assert.equal(selectLifeCollection(many.map(x => ({ ...x, featured: false })), collection).featured.length, expectedCount);
   }
   assert.deepEqual(selectLifeCollection([], 'travel'), { all: [], featured: [], hasMore: false });
 });

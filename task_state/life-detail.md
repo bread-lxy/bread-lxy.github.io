@@ -60,13 +60,18 @@
 - All 11 protected homepage hashes below remain unchanged. No homepage component/character/navigation/transition edit, deployment, Feishu write or repository synchronization performed.
 - Existing preview `http://localhost:57987/#life` remains available. QA browsers closed; no extra preview process started. Preserve unrelated dirty work. Earlier task history does not authorize publishing this redesign.
 
+## Travel photo update / 2026-12-08
+- User authorized replacing the six homepage photo sources (01–06; 04 stays in the largest central paper), all three wall papers (02/21/29), and the travel strip (the other 22 images). Books, homepage layout, typography, character and navigation remain unchanged.
+- The `content/life-scene.ts` hash below now reflects the authorized photo references and crop positions. The other ten protected files retain their prior hashes. Earlier historical-round statements refer to their original verification dates.
+- `content/travel-photos.ts` and `docs/research/travel-photos.json` record source mapping, sizes and hashes. Originals stay outside public assets; `scripts/prepare-travel-photos.mjs` generates the delivery files.
+
 ## Protected baseline SHA-256
 ```text
 app/LifeScene.tsx C802B7966FD2E676634212ACD78B39F9C161F7FAB324AEAF470B1A0BCDDDC1AD
 app/life-scene.css 8724D3EFDF82037ED7A29F8E015DA63C6F1BA8882D3E3B13C324B1188FF19928
 app/life-motion.ts 774CF78F2D2D9795C92BE8D52FE2E8957E37E1A0C468F5F0DCBDC46851033504
 app/life-jelly-swim.ts 59567DCFFDD0850C4793BB774B978A73781873BEF0992BE9793D8AAC07E33D06
-content/life-scene.ts 9DF3FE4AD93206BEF4B8508C443D9394835B1F31D7671CD07B9FE34614F91A5F
+content/life-scene.ts BAE23107ECD6153D212C461078725548B8ECC317FEF61F37D696BCF4D7050882
 content/home-scenes.ts BFE2F55E837F5A72A7568F59601ECD6448FCA518836C1F6E062AEA97C1613FC5
 app/AlbumScene.tsx 7D0B2B42AE9E8D9F7FDD3BA07F64A8ADB10132F6FB383D6FB04ECB5A2B90D06C
 app/album.css 97EE4A3AA5D5E4219BA25A37E3527C1D8020057124283EDD66ABE2DA372D9AE0

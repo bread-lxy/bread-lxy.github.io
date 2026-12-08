@@ -2,6 +2,7 @@
 
 import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { lifeImages, selectLifeCollection, type LifeCollectionId, type LifeImage } from '../content/life-detail';
+import { travelPhotos } from '../content/travel-photos';
 import type { ContentItem } from '../content/site';
 import './life-detail.css';
 
@@ -63,19 +64,19 @@ function useEnhancement(ref: RefObject<HTMLDivElement | null>, enabled: boolean,
 function LifeImageButton({ item, onMedia, context = 'image' }: { item: LifeImage; onMedia: MediaAction; context?: string }) {
   const [failed, setFailed] = useState(false);
   return <button type="button" className="life-image-button" onClick={() => onMedia(item)} data-focus-key={`life-${context}-${item.id}`} aria-label={`放大图片：${item.title}`}>
-    {failed ? <span className="life-image-failed">图片暂时无法加载</span> : <img src={item.media.src} alt={item.media.alt} width={item.media.width} height={item.media.height} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+    {failed ? <span className="life-image-failed">图片暂时无法加载</span> : <img src={item.media.displaySrc || item.media.src} alt={item.media.alt} width={item.media.width} height={item.media.height} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
   </button>;
 }
 
-function WallImage({ src, alt, width, height, className, decorative = false }: { src: string; alt: string; width: number; height: number; className?: string; decorative?: boolean }) {
+function WallImage({ src, mobileSrc, alt, width, height, className, decorative = false }: { src: string; mobileSrc: string; alt: string; width: number; height: number; className?: string; decorative?: boolean }) {
   const [failed, setFailed] = useState(false);
-  return failed ? <span className={`${className || ''} life-wall-failed`} role="img" aria-label={`${alt}，图片暂时无法加载`} /> : <img className={className} src={src} alt={decorative ? '' : alt} aria-hidden={decorative || undefined} width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  return failed ? <span className={`${className || ''} life-wall-failed`} role="img" aria-label={`${alt}，图片暂时无法加载`} /> : <picture><source media="(max-width: 700px)" srcSet={mobileSrc} /><img className={className} src={src} alt={decorative ? '' : alt} aria-hidden={decorative || undefined} width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} /></picture>;
 }
 
 const wallPapers = [
-  { id: 'city', src: '/publication/samples/landscape.jpg', alt: '云下的城市与草地', width: 1280, height: 415, seed: 5 },
-  { id: 'tree', src: '/publication/samples/nga-pine-study.jpg', alt: '松树的铅笔线条', width: 600, height: 1057, seed: 9 },
-  { id: 'sea', src: '/publication/samples/shore.jpg', alt: '海岸、海浪与岩石', width: 1280, height: 956, seed: 13 },
+  { id: 'city', photo: travelPhotos['02'], seed: 5 },
+  { id: 'tree', photo: travelPhotos['29'], seed: 9 },
+  { id: 'sea', photo: travelPhotos['21'], seed: 13 },
 ] as const;
 
 function WallPaper({ paper, active, reducedMotion, previewBlocked }: MotionState & { paper: typeof wallPapers[number] }) {
@@ -94,16 +95,17 @@ function WallPaper({ paper, active, reducedMotion, previewBlocked }: MotionState
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  // Preserve the existing full-bleed city print and top-aligned, uncropped drawing.
-  const paperHeight = paper.id === 'tree' ? Math.min(size.height, size.width * paper.height / paper.width) : size.height;
-  const paperWidth = paper.id === 'tree' ? paperHeight * paper.width / paper.height : size.width;
+  const media = paper.photo.media;
+  // Keep the narrow paper uncropped; the two wide papers keep their existing frames.
+  const paperHeight = paper.id === 'tree' ? Math.min(size.height, size.width * media.height / media.width) : size.height;
+  const paperWidth = paper.id === 'tree' ? paperHeight * media.width / media.height : size.width;
   return <div className={`life-wall-print life-wall-${paper.id}`}>
     <div ref={root} className="life-crumple-stage" data-enhanced={enhanced} data-paper-state={state}>
-      <WallImage className="life-paper-static" {...paper} decorative={enhanced} />
+      <WallImage className="life-paper-static" {...media} src={media.textureSrc} decorative={enhanced} />
       {enhanced && size.width > 0 && <div className="life-paper-runtime" style={paper.id === 'tree' ? { height: paperHeight + 48 } : undefined}>
         <EffectBoundary onFailure={fail}><Suspense fallback={null}>
-          <PaperCrumple src={paper.src} alt={paper.alt}
-            interactionLabel={`${paper.alt}：按住揉成纸团并拖动，松开留下浅折痕；键盘按住空格或 Enter，方向键移动，Escape 复原。`}
+          <PaperCrumple src={size.mobile ? media.mobileSrc : media.textureSrc} alt={media.alt}
+            interactionLabel={`${media.alt}：按住揉成纸团并拖动，松开留下浅折痕；键盘按住空格或 Enter，方向键移动，Escape 复原。`}
             width={paper.id === 'sea' && !size.mobile ? 500 : paperWidth} height={paper.id === 'sea' && !size.mobile ? 374 : paperHeight}
             style={{ height: '100%' }} imageFit="cover" releaseBehavior="creased"
             crumpleAmount={1} creaseStrength={0.1} crumpleDuration={1.25} releaseDuration={1.2}
@@ -128,10 +130,17 @@ function PaperWall(motion: MotionState) {
   </div>;
 }
 
-function FeaturedTravel({ images, onMedia, active, reducedMotion, previewBlocked, onIndex }: MotionState & { images: LifeImage[]; onMedia: MediaAction; onIndex: (index: number) => void }) {
+function TravelStrip({ images, onMedia, active, reducedMotion, previewBlocked, onIndex }: MotionState & { images: LifeImage[]; onMedia: MediaAction; onIndex: (index: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const { enhanced, fail } = useEnhancement(root, active && !reducedMotion && images.length > 1, true);
-  const slides = useMemo(() => images.map(image => ({ src: image.media.src, alt: image.media.alt })), [images]);
+  const [mobile, setMobile] = useState<boolean | null>(null);
+  useEffect(() => {
+    const query = matchMedia('(max-width: 700px)');
+    const update = () => setMobile(query.matches);
+    update(); query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const { enhanced, fail } = useEnhancement(root, active && !reducedMotion && images.length > 1 && mobile !== null, true);
+  const slides = useMemo(() => images.map(image => ({ src: (mobile ? image.media.mobileSrc : image.media.textureSrc) || image.media.displaySrc || image.media.src, alt: image.media.alt, width: image.media.width, height: image.media.height })), [images, mobile]);
   return <div ref={root} className="life-travel-stage" data-enhanced={enhanced}>
     <div className="life-native-strip" inert={enhanced || undefined} aria-hidden={enhanced || undefined}>{images.map(image => <LifeImageButton key={image.id} item={image} onMedia={onMedia} context="travel" />)}</div>
     {enhanced && <div className="life-travel-runtime" inert={previewBlocked || undefined}><EffectBoundary onFailure={fail}><Suspense fallback={null}><FlexCarousel focusKey="life-travel-carousel" items={slides} preset="ribbon" intro="none" fit="natural" cardHeight={0.7} bend={0.2} dispersion={0} liquid={0} followCursor={false} radius={0} gap={18} autoplay={false} captureWheel={false} focusOnClick={false} captions={false} onChange={onIndex} onError={fail} onSelect={index => onMedia(images[index])} /></Suspense></EffectBoundary></div>}
@@ -165,7 +174,7 @@ export function LifeCollection({ collection, images, onMedia, ...motion }: Motio
   if (!all.length) return null;
   return <section id={`life-${collection}`} className="life-gallery-section pub-anchor" tabIndex={-1} aria-labelledby={`life-${collection}-title`}>
     <header className="life-gallery-heading"><div><p>{travel ? '01 / TRAVEL' : '02 / BETWEEN PAGES'}</p><h3 id={`life-${collection}-title`}>{travel ? '在路上' : '书页之间'}</h3></div><span className="life-gallery-number" aria-hidden="true">{travel ? `${String(index + 1).padStart(2, '0')} — ${String(featured.length).padStart(2, '0')}` : `${String(all.length).padStart(2, '0')} / PAGES`}</span></header>
-    {travel ? <FeaturedTravel {...motion} images={featured} onMedia={onMedia} onIndex={setIndex} /> : <FeaturedBooks {...motion} images={featured} onMedia={onMedia} />}
+    {travel ? <TravelStrip {...motion} images={all} onMedia={onMedia} onIndex={setIndex} /> : <FeaturedBooks {...motion} images={featured} onMedia={onMedia} />}
     <div className="life-gallery-tools"><span className="life-gallery-help">{travel ? '横向浏览　／　点击当前影像放大' : '展开纸页　／　查看细节'}</span>{hasMore && <button ref={toggle} type="button" className="life-expand" aria-expanded={expanded} aria-controls={`life-${collection}-all`} onClick={() => expanded ? collapse() : setExpanded(true)}>{expanded ? '收起' : `展开全部 · ${all.length}`} <span aria-hidden="true">{expanded ? '−' : '+'}</span></button>}</div>
     {hasMore && <div id={`life-${collection}-all`} hidden={!expanded}>{expanded && <><div className="life-expanded-grid" data-collection={collection}>{all.map(image => <LifeImageButton key={image.id} item={image} onMedia={onMedia} context="all" />)}</div><div className="life-collapse-row"><button type="button" className="life-expand" onClick={collapse}>收起 −</button></div></>}</div>}
   </section>;

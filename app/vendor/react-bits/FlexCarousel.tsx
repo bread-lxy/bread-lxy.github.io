@@ -19,6 +19,9 @@ type CardFit = 'natural' | 'portrait' | 'square' | 'landscape';
 
 export interface FlexCarouselItem {
   src: string;
+  /** Known dimensions keep natural-width cards stable before their images load. */
+  width?: number;
+  height?: number;
   alt?: string;
   title?: string;
   subtitle?: string;
@@ -75,13 +78,15 @@ interface Settings extends PresetValues {
 interface Slot {
   item: FlexCarouselItem;
   index: number;
-  texture: Texture;
+  texture: Texture | null;
   aspect: number;
   loaded: boolean;
   failed: boolean;
   ready: number;
   color: number[];
   image: number[];
+  load: () => void;
+  release: () => void;
   dispose: () => void;
 }
 
@@ -229,6 +234,26 @@ const PIXEL_BUDGET = 4.5e6;
 const INTRO_DURATION: Record<string, number> = { rise: 2.1, bloom: 1.6, spin: 2.2, deal: 1.5, fade: 0.35 };
 
 const wrap = (value: number, size: number) => ((((value + size / 2) % size) + size) % size) - size / 2;
+
+function textureWindow(m: Metrics, position: number, viewport: number, destination: number, padding: number) {
+  const selected = new Set<number>();
+  let target = 0;
+  let targetDistance = Infinity;
+  for (let i = 0; i < m.centers.length; i++) {
+    if (Math.abs(wrap(m.centers[i] - position, m.loop)) - m.widths[i] / 2 <= viewport * padding)
+      selected.add(i);
+    const distance = Math.abs(wrap(m.centers[i] - destination, m.loop));
+    if (distance < targetDistance) {
+      targetDistance = distance;
+      target = i;
+    }
+  }
+  // Preload the landing card and its neighbors during a fling or keyboard jump.
+  const count = m.centers.length;
+  if (count) for (const offset of [-1, 0, 1]) selected.add((target + offset + count) % count);
+  return selected;
+}
+
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
 const easeOut = (value: number) => 1 - Math.pow(1 - clamp01(value), 3);
 const easeOutQuint = (value: number) => 1 - Math.pow(1 - clamp01(value), 5);
@@ -431,7 +456,7 @@ const FlexCarousel = ({
     value === undefined || value === null ? base[key] : value;
 
   const list = items && items.length ? items : DEFAULT_ITEMS;
-  const itemsKey = list.map(item => item.src).join('|');
+  const itemsKey = list.map(item => `${item.src}:${item.width || ''}x${item.height || ''}`).join('|');
 
   useEffect(() => {
     itemsRef.current = list;
@@ -490,6 +515,7 @@ const FlexCarousel = ({
     canvas.setAttribute('aria-hidden', 'true');
     container.insertBefore(canvas, container.firstChild);
 
+    const emptyTexture = new Texture(gl);
     const cardProgram = new Program(gl, {
       vertex: cardVertex,
       fragment: cardFragment,
@@ -497,7 +523,7 @@ const FlexCarousel = ({
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        tMap: { value: new Texture(gl) },
+        tMap: { value: emptyTexture },
         uRect: { value: [0, 0, 1, 1] },
         uResolution: { value: [1, 1] },
         uSize: { value: [1, 1] },
@@ -552,6 +578,7 @@ const FlexCarousel = ({
     const anisotropy = renderer.getExtension('EXT_texture_filter_anisotropic') ? 8 : 0;
 
     let slots: Slot[] = [];
+    let windowedLoading = false;
     let width = 1;
     let height = 1;
     let pos = 0;
@@ -594,76 +621,105 @@ const FlexCarousel = ({
     const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0 };
     let instances: Instance[] = [];
 
-    const loadSlot = (item: FlexCarouselItem, index: number): Slot => {
-      const texture = new Texture(gl, {
-        generateMipmaps: true,
-        minFilter: gl.LINEAR_MIPMAP_LINEAR,
-        magFilter: gl.LINEAR,
-        anisotropy
-      });
+    const createSlot = (item: FlexCarouselItem, index: number): Slot => {
+      const knownSize = Number.isFinite(item.width) && Number.isFinite(item.height) && item.width! > 0 && item.height! > 0;
       const slot: Slot = {
         item,
         index,
-        texture,
-        aspect: 0.8,
+        texture: null,
+        aspect: knownSize ? item.width! / item.height! : 0.8,
         loaded: false,
         failed: false,
         ready: 0,
         color: [0.5, 0.5, 0.5],
-        image: [1, 1],
+        image: knownSize ? [item.width!, item.height!] : [1, 1],
+        load: () => {},
+        release: () => {},
         dispose: () => {}
       };
-      const image = new Image();
-      image.crossOrigin = 'anonymous';
-      image.decoding = 'async';
-      image.onload = () => {
-        if (!alive || !slots.includes(slot)) return;
-        texture.image = image;
-        texture.update();
-        slot.image = [image.naturalWidth || 1, image.naturalHeight || 1];
-        slot.aspect = slot.image[0] / slot.image[1];
-        try {
-          const probe = document.createElement('canvas');
-          probe.width = 8;
-          probe.height = 8;
-          const ctx = probe.getContext('2d', { willReadFrequently: true });
-          if (ctx) {
-            ctx.drawImage(image, 0, 0, 8, 8);
-            const data = ctx.getImageData(0, 0, 8, 8).data;
-            const avg = [0, 0, 0];
-            for (let i = 0; i < data.length; i += 4) {
-              avg[0] += data[i];
-              avg[1] += data[i + 1];
-              avg[2] += data[i + 2];
+      let pending: HTMLImageElement | null = null;
+      slot.load = () => {
+        if (slot.loaded || slot.failed || pending) return;
+        const image = new Image();
+        pending = image;
+        image.crossOrigin = 'anonymous';
+        image.decoding = 'async';
+        image.onload = () => {
+          if (!alive || pending !== image || !slots.includes(slot)) return;
+          pending = null;
+          image.onload = null;
+          image.onerror = null;
+          const texture = new Texture(gl, {
+            image,
+            generateMipmaps: true,
+            minFilter: gl.LINEAR_MIPMAP_LINEAR,
+            magFilter: gl.LINEAR,
+            anisotropy
+          });
+          slot.texture = texture;
+          texture.update();
+          slot.image = [image.naturalWidth || 1, image.naturalHeight || 1];
+          if (!knownSize) slot.aspect = slot.image[0] / slot.image[1];
+          try {
+            const probe = document.createElement('canvas');
+            probe.width = 8;
+            probe.height = 8;
+            const ctx = probe.getContext('2d', { willReadFrequently: true });
+            if (ctx) {
+              ctx.drawImage(image, 0, 0, 8, 8);
+              const data = ctx.getImageData(0, 0, 8, 8).data;
+              const avg = [0, 0, 0];
+              for (let i = 0; i < data.length; i += 4) {
+                avg[0] += data[i];
+                avg[1] += data[i + 1];
+                avg[2] += data[i + 2];
+              }
+              slot.color = avg.map(v => v / 64 / 255);
             }
-            slot.color = avg.map(v => v / 64 / 255);
+          } catch {
+            slot.color = [0.5, 0.5, 0.5];
           }
-        } catch {
-          slot.color = [0.5, 0.5, 0.5];
+          slot.loaded = true;
+          dirty = true;
+          start();
+        };
+        image.onerror = () => {
+          if (!alive || pending !== image || !slots.includes(slot)) return;
+          pending = null;
+          image.onload = null;
+          image.onerror = null;
+          slot.failed = true;
+          dirty = true;
+          callbacksRef.current.onError?.(new Error(`Unable to load carousel image: ${item.src}.`));
+          start();
+        };
+        image.src = item.src;
+      };
+      slot.release = () => {
+        if (pending) {
+          pending.onload = null;
+          pending.onerror = null;
+          pending.removeAttribute('src');
+          pending = null;
         }
-        slot.loaded = true;
-        dirty = true;
-        start();
+        if (slot.texture) {
+          gl.deleteTexture(slot.texture.texture);
+          slot.texture.image = undefined;
+          slot.texture.store.image = null;
+          slot.texture = null;
+        }
+        slot.loaded = false;
+        slot.ready = 0;
       };
-      image.onerror = () => {
-        if (!alive) return;
-        slot.failed = true;
-        dirty = true;
-        callbacksRef.current.onError?.(new Error(`Unable to load carousel image: ${item.src}.`));
-        start();
-      };
-      image.src = item.src;
-      slot.dispose = () => {
-        image.onload = null;
-        image.onerror = null;
-        gl.deleteTexture(texture.texture);
-      };
+      slot.dispose = slot.release;
       return slot;
     };
 
     const setItems = (next: FlexCarouselItem[]) => {
       slots.forEach(slot => slot.dispose());
-      slots = next.map(loadSlot);
+      windowedLoading = next.every(item => Number.isFinite(item.width) && Number.isFinite(item.height) && item.width! > 0 && item.height! > 0);
+      slots = next.map(createSlot);
+      if (!windowedLoading) slots.forEach(slot => slot.load());
       activeIndex = -1;
       layout = null;
       resnap = true;
@@ -853,7 +909,8 @@ const FlexCarousel = ({
       let animating = false;
 
       if (resnap) {
-        goal = snapPoint(m, goal);
+        // At zero, a narrow last card can be closer than the authored first card.
+        goal = windowedLoading ? m.centers[0] : snapPoint(m, goal);
         pos = goal;
         vel = 0;
         resnap = false;
@@ -866,7 +923,8 @@ const FlexCarousel = ({
       layout = m;
 
       if (!introState.running && !introState.done) {
-        const allSettled = slots.every(slot => slot.loaded || slot.failed);
+        const allSettled = slots.every((slot, index) =>
+          slot.loaded || slot.failed || (windowedLoading && Math.abs(wrap(m.centers[index] - pos, m.loop)) - m.widths[index] / 2 > width / 2 + 40));
         if (allSettled || now - introState.readyAt > 3500) {
           goal = snapPoint(m, goal);
           pos = goal;
@@ -913,6 +971,14 @@ const FlexCarousel = ({
         pos -= shift;
         goal -= shift;
         pointer.startPos -= shift;
+      }
+
+      if (windowedLoading) {
+        const requested = textureWindow(m, pos, width, goal, 0.65);
+        const retained = textureWindow(m, pos, width, goal, 1);
+        for (const index of [...requested].sort((a, b) => Math.abs(wrap(m.centers[a] - pos, m.loop)) - Math.abs(wrap(m.centers[b] - pos, m.loop))))
+          slots[index].load();
+        slots.forEach((slot, index) => { if (!retained.has(index)) slot.release(); });
       }
 
       const current = nearest(m, pos);
@@ -1054,7 +1120,7 @@ const FlexCarousel = ({
         let first = true;
         for (const draw of draws) {
           const slot = slots[draw.i];
-          cardProgram.uniforms.tMap.value = slot.texture;
+          cardProgram.uniforms.tMap.value = slot.texture || emptyTexture;
           cardProgram.uniforms.uRect.value = [draw.x, draw.y, draw.cw + 2, draw.ch + 2];
           cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
           cardProgram.uniforms.uImage.value = slot.image;
@@ -1365,6 +1431,7 @@ const FlexCarousel = ({
       document.removeEventListener('visibilitychange', onVisibility);
       slots.forEach(slot => slot.dispose());
       slots = [];
+      gl.deleteTexture(emptyTexture.texture);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };

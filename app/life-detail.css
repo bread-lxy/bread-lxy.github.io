@@ -33,7 +33,7 @@
 .life-detail .life-paper-static{position:absolute;inset:0;box-shadow:1px 4px 7px #404b521c}
 .life-detail .life-wall-tree .life-paper-static{box-shadow:none}
 .life-detail .life-wall-sea .life-paper-static{inset:6% 0}
-.life-detail .life-crumple-stage[data-enhanced=true]:has(.paper-crumple[data-status=ready])>.life-paper-static{visibility:hidden}
+.life-detail .life-crumple-stage[data-enhanced=true]:has(.paper-crumple[data-status=ready]) .life-paper-static{visibility:hidden}
 .life-detail .life-paper-runtime{position:absolute;inset:-24px;pointer-events:none}
 .life-detail .life-wall-sea .life-paper-runtime{inset:0}
 .life-detail .life-paper-runtime .paper-crumple{pointer-events:none;overflow:visible}

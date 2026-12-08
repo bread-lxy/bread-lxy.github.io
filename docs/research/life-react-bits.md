@@ -48,13 +48,15 @@
 
 ### FlexCarousel
 
-`items` 为 `{ src: string; alt?: string; title?: string; subtitle?: string }[]`。外层 `style`/容器决定画廊高度；`cardHeight` 是照片占画廊的高度比例（默认 `0.5`），`fit` 支持 `natural | portrait | square | landscape`。
+`items` 为 `{ src: string; width?: number; height?: number; alt?: string; title?: string; subtitle?: string }[]`。外层 `style`/容器决定画廊高度；`cardHeight` 是照片占画廊的高度比例（默认 `0.5`），`fit` 支持 `natural | portrait | square | landscape`。2026-12-08 为真实旅行照片传入已知宽高，图片下载前即可确定横竖比例，避免载入后纸带改变宽度。
 
 详情页使用 `radius={0}`、`captureWheel={false}`、`autoplay={false}`。横拖/横向滚轮切换，纵向滚轮与手机纵滑留给页面。`onChange(index, item)` 仅同步当前索引；不能用它自动打开查看器。
 
 接入既有图片查看器时使用 `focusOnClick={false}` 与 `onSelect(index, item)`：点侧边图先居中；再次点已经稳定居中的图或 Enter/Space 才触发查看器。原生 `focusOnClick=true` 的再次点击是关闭内部放大，不会再次调用 onSelect。
 
-原版静止/离屏停 RAF，卸载释放纹理及 WebGL context；没有 paused 属性。列表全量载入纹理，不是虚拟列表。外层应给 `onError` 传入静态降级处理，不能依赖隐藏 DOM 图片的 error 事件探测 WebGL 内部图片加载。WebGL 不可用时的可见静态照片列表由外层负责。
+原版静止/离屏停 RAF，卸载释放纹理及 WebGL context；没有 paused 属性。2026-12-08 的本地适配保留完整图片顺序与原折弯、弹簧和点击算法，调整纹理加载：所有条目均有宽高时，只加载视口附近与滑动目标附近的图片，释放远处的 GPU 纹理和解码引用；宽高缺失的旧调用保留原加载行为。第一次布局明确以第一张照片居中，后续尺寸调整继续使用原位置映射。
+
+外层应给 `onError` 传入静态降级处理，不能依赖隐藏 DOM 图片的 error 事件探测 WebGL 内部图片加载。WebGL 不可用时的可见静态照片列表由外层负责。手机选择 768px 纹理，桌面选择 1280px 纹理；完整查看使用独立的 2560px 资源，仅在打开查看器时请求。旅行分区展示所有非首页、非纸墙照片，不再设置精选数量上限或旅行展开按钮。书籍的原有展开逻辑保持不变。
 
 ### AccordionGallery
 

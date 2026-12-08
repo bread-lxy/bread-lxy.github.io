@@ -1,0 +1,1246 @@
+{
+  "source": "User-supplied 照片素材 directory; original files remain outside public/",
+  "encoder": "sharp 0.34.5",
+  "color": "sRGB; EXIF, XMP, IPTC and ICC metadata removed after auto-orientation",
+  "homepageIds": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06"
+  ],
+  "wallIds": [
+    "02",
+    "21",
+    "29"
+  ],
+  "stripOrder": [
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "30"
+  ],
+  "profiles": {
+    "small": {
+      "edge": 640,
+      "quality": 80,
+      "bytes": 120000
+    },
+    "mobile": {
+      "edge": 768,
+      "quality": 80,
+      "bytes": 180000
+    },
+    "desktop": {
+      "edge": 1280,
+      "quality": 80,
+      "bytes": 350000
+    },
+    "full": {
+      "edge": 2560,
+      "quality": 86,
+      "bytes": 1000000
+    }
+  },
+  "records": [
+    {
+      "id": "01",
+      "source": "1.jpg",
+      "sourceBytes": 365332,
+      "sourceSha256": "e8b890e72b2c1213ac9dfd593cad5d7561bfa448542720d5add1176e2fb2faec",
+      "sourceWidth": 1082,
+      "sourceHeight": 1448,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-01-small.webp",
+          "width": 478,
+          "height": 640,
+          "bytes": 80866,
+          "quality": 80,
+          "sha256": "e61c2e03c4adb789c1ef739dbcf2cfd8fc8d6bdcc788c5e1fbbaf9e0e7c46c0a"
+        },
+        "full": {
+          "src": "/life/travel/travel-01-full.webp",
+          "width": 1082,
+          "height": 1448,
+          "bytes": 446802,
+          "quality": 86,
+          "sha256": "9614e2a36a8f9f89abe4fa890a6127a765c581bb746bc905a359b6a6ce9d3853"
+        }
+      }
+    },
+    {
+      "id": "02",
+      "source": "2.png",
+      "sourceBytes": 1027799,
+      "sourceSha256": "d444ab24081dc590fcb931f703050a27150416024635c16b8bcd1da3cb785ee3",
+      "sourceWidth": 1195,
+      "sourceHeight": 760,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-02-small.webp",
+          "width": 640,
+          "height": 407,
+          "bytes": 31850,
+          "quality": 80,
+          "sha256": "3f8377f2296a8ac238c068aabb240c65c7e109f3f1570bb82e82c0105c005492"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-02-mobile.webp",
+          "width": 768,
+          "height": 488,
+          "bytes": 41402,
+          "quality": 80,
+          "sha256": "db7bce07d4b37fc02bd45c35cb98362d39e93faeca1ab85293f6fe50d9dbd9a4"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-02-desktop.webp",
+          "width": 1195,
+          "height": 760,
+          "bytes": 80524,
+          "quality": 80,
+          "sha256": "93633e8ad0f11577f5b2e7183c0c8d5d60e31f8ddcada57c368f751443b2b268"
+        },
+        "full": {
+          "src": "/life/travel/travel-02-full.webp",
+          "width": 1195,
+          "height": 760,
+          "bytes": 105058,
+          "quality": 86,
+          "sha256": "f571758634fe0c4e26c6b6e08dc2723a003abd011a27164110b3cfb10fb32391"
+        }
+      }
+    },
+    {
+      "id": "03",
+      "source": "3.jpg",
+      "sourceBytes": 175741,
+      "sourceSha256": "59acb5668e601b40c706c4aac396ba5c9a299085e80bbf823f9bab1c6752c360",
+      "sourceWidth": 1440,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-03-small.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 45858,
+          "quality": 80,
+          "sha256": "d40f64d668a24675cb6d9e83543bb0738addddd94bd8deb676292a15092fd86f"
+        },
+        "full": {
+          "src": "/life/travel/travel-03-full.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 227104,
+          "quality": 86,
+          "sha256": "b5dda245b34f2b73c5de0a91cb1535149f282cd0e22c95ec33c3c770b7a4bd2a"
+        }
+      }
+    },
+    {
+      "id": "04",
+      "source": "4.jpg",
+      "sourceBytes": 149272,
+      "sourceSha256": "6f8731368a85cb972005f7192386426bcbbfef23591f21fcc88f9021d2354d69",
+      "sourceWidth": 1440,
+      "sourceHeight": 1920,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-04-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 7054,
+          "quality": 80,
+          "sha256": "d3c22e06f1c33bcebdf63d69f41f4fe9a2c3793fce83fe55a208f3dbf04f12cf"
+        },
+        "full": {
+          "src": "/life/travel/travel-04-full.webp",
+          "width": 1440,
+          "height": 1920,
+          "bytes": 92696,
+          "quality": 86,
+          "sha256": "a130f3ef578ba1d1083580ce6562354e2106be431e3c725b0d9d80eeae641532"
+        }
+      }
+    },
+    {
+      "id": "05",
+      "source": "5.jpg",
+      "sourceBytes": 177579,
+      "sourceSha256": "95203e64c6d069b94ce3ce7c73dce06229874d9589365e8d8c6e58084ccfafbf",
+      "sourceWidth": 1080,
+      "sourceHeight": 1440,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-05-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 38994,
+          "quality": 80,
+          "sha256": "f388db1dc20a95f18d44756c122fb588f7757cfc9cf09d0ed21a76616ddd0208"
+        },
+        "full": {
+          "src": "/life/travel/travel-05-full.webp",
+          "width": 1080,
+          "height": 1440,
+          "bytes": 163720,
+          "quality": 86,
+          "sha256": "e594bd9fe4eee8b16d13dbd67234cdcc67f5504ca767750a7fd98971be6a407b"
+        }
+      }
+    },
+    {
+      "id": "06",
+      "source": "6.png",
+      "sourceBytes": 1252487,
+      "sourceSha256": "95c0fc0665dd0f44fab505b5a0d5cab07f4cf4b29613908b8921a5916644ebe3",
+      "sourceWidth": 1033,
+      "sourceHeight": 978,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-06-small.webp",
+          "width": 640,
+          "height": 606,
+          "bytes": 84516,
+          "quality": 80,
+          "sha256": "ac4943753d1df33ca52853eb291c5553f1d1322ee4f15c16eb3a5a90f7b49a53"
+        },
+        "full": {
+          "src": "/life/travel/travel-06-full.webp",
+          "width": 1033,
+          "height": 978,
+          "bytes": 214282,
+          "quality": 86,
+          "sha256": "4a8e90302ce79b9c378e38e38a999ceeb7fbd063e2d61ee64de95b2baa2f8492"
+        }
+      }
+    },
+    {
+      "id": "07",
+      "source": "1a2cde81-7c83-4d13-9c80-d8fbc0050bcd.png",
+      "sourceBytes": 742670,
+      "sourceSha256": "9ba0198ce2383e489e04409d4f32762a385123c549cb1d6566a2918cd182fb8e",
+      "sourceWidth": 1084,
+      "sourceHeight": 720,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-07-small.webp",
+          "width": 640,
+          "height": 425,
+          "bytes": 45022,
+          "quality": 80,
+          "sha256": "3be0cd9cc7730dba497501db1d6e1f963c043fb1705d87a1c27ebfe926e47fae"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-07-mobile.webp",
+          "width": 768,
+          "height": 510,
+          "bytes": 59966,
+          "quality": 80,
+          "sha256": "e679120f9da165ea6a2743abf9135bc1bb0c141d55ed00eb820830130acdcc14"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-07-desktop.webp",
+          "width": 1084,
+          "height": 720,
+          "bytes": 101240,
+          "quality": 80,
+          "sha256": "044972f27c31011313824b103801ce8e395e1779fded1b6bd2e40ef06bc032d1"
+        },
+        "full": {
+          "src": "/life/travel/travel-07-full.webp",
+          "width": 1084,
+          "height": 720,
+          "bytes": 127562,
+          "quality": 86,
+          "sha256": "b24b67cb8ee1412867ef7b94947196140109ba359a5e0a152aa02ce8f818d571"
+        }
+      }
+    },
+    {
+      "id": "08",
+      "source": "1d0939881d853c30a6f4ab3d178c6bf3.jpg",
+      "sourceBytes": 65555,
+      "sourceSha256": "7a63b6d1122217e0f77cc9562c27d7ef1c0ed903a7b739d2da80d0fde6b07081",
+      "sourceWidth": 1440,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-08-small.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 8312,
+          "quality": 80,
+          "sha256": "9e29b199439ac2e4513fecec32194512a3e03eb98357606ef79dcb45c1694e93"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-08-mobile.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 11524,
+          "quality": 80,
+          "sha256": "1468ca0cdf89e111657e1abfa0ea1319974233962d5be91f60d2b7dc78d07374"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-08-desktop.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 29918,
+          "quality": 80,
+          "sha256": "13eb465d8a2466fbf128ef0570b2611821cc83e0438292ff4a1eb192266f34a5"
+        },
+        "full": {
+          "src": "/life/travel/travel-08-full.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 53278,
+          "quality": 86,
+          "sha256": "f170539748c0fef099d29a63705509deab69008a9d8a2cd26e31274f8ce534a6"
+        }
+      }
+    },
+    {
+      "id": "09",
+      "source": "2bfc559ba30fed0e718b8532d87aac27.jpg",
+      "sourceBytes": 160527,
+      "sourceSha256": "bc1911ec17fa8de6bc06d65da1fa52a2bbf399d58ddacb21cbc8dfac602c6cc8",
+      "sourceWidth": 1440,
+      "sourceHeight": 1101,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-09-small.webp",
+          "width": 640,
+          "height": 489,
+          "bytes": 43442,
+          "quality": 80,
+          "sha256": "770f32500dae6bf82c639cb843e0d4c51efcb47ff98f0a287939e3cfd9027c84"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-09-mobile.webp",
+          "width": 768,
+          "height": 587,
+          "bytes": 57582,
+          "quality": 80,
+          "sha256": "9e62ce97ab318167f43419c752d732c4797ca8748d950688ba6a2b26a5b77cbd"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-09-desktop.webp",
+          "width": 1280,
+          "height": 979,
+          "bytes": 125194,
+          "quality": 80,
+          "sha256": "1116f209618d77d4378c736f49831b7c1b4a566d4d7624bdb1b4cc7b0e7be067"
+        },
+        "full": {
+          "src": "/life/travel/travel-09-full.webp",
+          "width": 1440,
+          "height": 1101,
+          "bytes": 189642,
+          "quality": 86,
+          "sha256": "36d42f118d408b54c728d5197244ed1aa486ea568c2904573eac437eb6d90f04"
+        }
+      }
+    },
+    {
+      "id": "10",
+      "source": "2fbd163c-1494-4f92-8e69-8c1e05489c42.png",
+      "sourceBytes": 451788,
+      "sourceSha256": "dd94afbe3ae6ce93b683c13ab826e93d6d0d3f7a469aa0e64fdb00083d471604",
+      "sourceWidth": 897,
+      "sourceHeight": 642,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-10-small.webp",
+          "width": 640,
+          "height": 458,
+          "bytes": 28838,
+          "quality": 80,
+          "sha256": "29bcb42d2d8dc8b72084171c5d075da0b2a5ade94f19edb45df5d7f779af726f"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-10-mobile.webp",
+          "width": 768,
+          "height": 550,
+          "bytes": 40626,
+          "quality": 80,
+          "sha256": "aed2faf514546c1fac11acaf300c0e20b07129eed75c6d73cacb19357ec67fde"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-10-desktop.webp",
+          "width": 897,
+          "height": 642,
+          "bytes": 57766,
+          "quality": 80,
+          "sha256": "e6457ea174f3ad748a1c084b121b5e4062b975d6f49add6efe340c5b74f3811b"
+        },
+        "full": {
+          "src": "/life/travel/travel-10-full.webp",
+          "width": 897,
+          "height": 642,
+          "bytes": 73412,
+          "quality": 86,
+          "sha256": "8210a99ef785f320604b0b9263870f1c3fab06b6d72085a71e1b4d5ff71ee2d9"
+        }
+      }
+    },
+    {
+      "id": "11",
+      "source": "3a5b7ee7bfec3cf50e2df17350a5afd5.jpg",
+      "sourceBytes": 192461,
+      "sourceSha256": "a1ebdace3d7a878ade931914393d2d7a7ddb09af2624c30839bbcdee158a8088",
+      "sourceWidth": 1616,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-11-small.webp",
+          "width": 640,
+          "height": 428,
+          "bytes": 31000,
+          "quality": 80,
+          "sha256": "91a0cb3f4d72a059dd04450531db4a1a499335d204f8d67c161f71b8ee28214e"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-11-mobile.webp",
+          "width": 768,
+          "height": 513,
+          "bytes": 44082,
+          "quality": 80,
+          "sha256": "b09ed3c150bcd8f1df79e9282374a1c8928eacb81a79e735e8f32990335e3055"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-11-desktop.webp",
+          "width": 1280,
+          "height": 855,
+          "bytes": 119826,
+          "quality": 80,
+          "sha256": "e47a3c4b48dd57deb9f598e5ffefb1ebfe676a3901b2e995f70b81b06d60227a"
+        },
+        "full": {
+          "src": "/life/travel/travel-11-full.webp",
+          "width": 1616,
+          "height": 1080,
+          "bytes": 227906,
+          "quality": 86,
+          "sha256": "306aed74a26d2fac0d19d29e9a0628186e7bb3b637e07e66e14ed40e1b76bbbb"
+        }
+      }
+    },
+    {
+      "id": "12",
+      "source": "3f5f674103ebc90b261d1d70e62fa653.jpg",
+      "sourceBytes": 250702,
+      "sourceSha256": "8ded8a73c2622ca34cb2925f9165666c7526fc04478b443eeae134a6163f8f55",
+      "sourceWidth": 1440,
+      "sourceHeight": 1920,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-12-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 34222,
+          "quality": 80,
+          "sha256": "a5cd2516e8d4c23a213e03f73ce8f5dc784a5c0c12bff4cb1fce3bc4ca83c5ed"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-12-mobile.webp",
+          "width": 576,
+          "height": 768,
+          "bytes": 50748,
+          "quality": 80,
+          "sha256": "4c9771c3645d8b2b9eedfebb73bca4b63b91d1c0ff82d24840c162ceaed81553"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-12-desktop.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 132304,
+          "quality": 80,
+          "sha256": "00ee122dc8d1a2a07a87051bb28b6029de5533c74cf1eca4af4fe2694c709843"
+        },
+        "full": {
+          "src": "/life/travel/travel-12-full.webp",
+          "width": 1440,
+          "height": 1920,
+          "bytes": 300636,
+          "quality": 86,
+          "sha256": "97cbf2840c67c0b074ffc98fcdbb0b5119e6716a63d214d564568ce5dd543b25"
+        }
+      }
+    },
+    {
+      "id": "13",
+      "source": "7c1acd9dc40e0ee1d2bbe86ac7cf752b.jpg",
+      "sourceBytes": 145411,
+      "sourceSha256": "109666c1a564d5dea0d1cfd3ab0fc37a50ad77039f925e1b9744f8c0f4a8dbb1",
+      "sourceWidth": 1144,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-13-small.webp",
+          "width": 640,
+          "height": 604,
+          "bytes": 43442,
+          "quality": 80,
+          "sha256": "8d45b9a593f3943fc32a30b21b9ece52ee2852ee14d8f5a737b11ef29eab3658"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-13-mobile.webp",
+          "width": 768,
+          "height": 725,
+          "bytes": 61004,
+          "quality": 80,
+          "sha256": "d5491647afc1c30931af75bce1243967be69e76b5f5a7f36386fa342d1a67138"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-13-desktop.webp",
+          "width": 1144,
+          "height": 1080,
+          "bytes": 126046,
+          "quality": 80,
+          "sha256": "ef473f13769b77626276645f84dc3d0f3c031ebabc44fc0edd0a44d8efbfe04c"
+        },
+        "full": {
+          "src": "/life/travel/travel-13-full.webp",
+          "width": 1144,
+          "height": 1080,
+          "bytes": 154968,
+          "quality": 86,
+          "sha256": "a2fa5d255b1f48f0da2ed64ccba43ced1fa817978e0ff855e251bc49344a27d7"
+        }
+      }
+    },
+    {
+      "id": "14",
+      "source": "7c88f0e96a9b97ba967f767b42a25fc2.jpg",
+      "sourceBytes": 120285,
+      "sourceSha256": "877fbe789fffdddfb5b3100dd5ecbfc4053c00fbc3b045f4bb082f9362f1a702",
+      "sourceWidth": 1440,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-14-small.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 20120,
+          "quality": 80,
+          "sha256": "fd4566c7e88a7b784b8b372524f018795fd21807047c0588883abab9cf2d4143"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-14-mobile.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 25968,
+          "quality": 80,
+          "sha256": "2d42908353ac5df446a5d04f75f3d0a911ac0b8828525229040bd50136829876"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-14-desktop.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 56934,
+          "quality": 80,
+          "sha256": "1d6077eb2ef63312d6790b11e54c4573d19b9f879c4a4eff7e78a27fbf4eee86"
+        },
+        "full": {
+          "src": "/life/travel/travel-14-full.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 96188,
+          "quality": 86,
+          "sha256": "3df238e4cdecc986e7ecd12df69df1e7637b028fc0438bca11bcca68fd187164"
+        }
+      }
+    },
+    {
+      "id": "15",
+      "source": "8f52a99a7c31ef6929bebf245f3e37d3.jpg",
+      "sourceBytes": 182241,
+      "sourceSha256": "1b8375c3bcaea6118338a09641c3feeb4107d2f3ad171178b44213a70b57b59a",
+      "sourceWidth": 1440,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-15-small.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 43456,
+          "quality": 80,
+          "sha256": "76d334d10b09ca70cee46c54005d88d89a20c767b449640a14688f369309f188"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-15-mobile.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 55622,
+          "quality": 80,
+          "sha256": "7257d2f7b3ddef90bc4b6e63fc3c2877e70bfc131dfe0026da3fb75e04efb8b0"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-15-desktop.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 111698,
+          "quality": 80,
+          "sha256": "fdec9a2c4f7be869587a1d481c37d3afa2c6198c21197061a550e96eef8960e5"
+        },
+        "full": {
+          "src": "/life/travel/travel-15-full.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 171634,
+          "quality": 86,
+          "sha256": "b1e09ce097a8f1b2aa8717fdd9199cb65b63bdacfd30dc56c061c4c87039cfcf"
+        }
+      }
+    },
+    {
+      "id": "16",
+      "source": "11a9c925-a6ab-4bbd-b1d1-df89eecbf282.png",
+      "sourceBytes": 976894,
+      "sourceSha256": "7b297d7d2ad080c9413c9811d950e0708d12ab46947b3356e57b88c6fbbfbaca",
+      "sourceWidth": 765,
+      "sourceHeight": 928,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-16-small.webp",
+          "width": 528,
+          "height": 640,
+          "bytes": 62372,
+          "quality": 80,
+          "sha256": "69b006a1e3cad8e195fe730e0f3a0e4f598d79e56f3b6d94f4a10cd7a4d5a1a4"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-16-mobile.webp",
+          "width": 633,
+          "height": 768,
+          "bytes": 83870,
+          "quality": 80,
+          "sha256": "dc394574470f92e8d8b93f6666504337ed144d7ddc394d3cce77aeb9fc3248c1"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-16-desktop.webp",
+          "width": 765,
+          "height": 928,
+          "bytes": 114480,
+          "quality": 80,
+          "sha256": "bb7dc43518c21e452a6fa386fe1e4684f232f1e56ad8da80563fcac490c4515f"
+        },
+        "full": {
+          "src": "/life/travel/travel-16-full.webp",
+          "width": 765,
+          "height": 928,
+          "bytes": 143920,
+          "quality": 86,
+          "sha256": "358266af4d8869f41d50c4a00c4bd389e8030c92f0067fb581597dbd0b1fae9f"
+        }
+      }
+    },
+    {
+      "id": "17",
+      "source": "128e998d-a4cd-4181-8821-620a02bfe173.png",
+      "sourceBytes": 1115095,
+      "sourceSha256": "a9a66fcc2b98ba8c4469ec80da302941cf9ac254b931fa9fd3e4c2502094b2a3",
+      "sourceWidth": 1044,
+      "sourceHeight": 1048,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-17-small.webp",
+          "width": 638,
+          "height": 640,
+          "bytes": 70566,
+          "quality": 80,
+          "sha256": "814fc23e17d91e39235a036cea9f025d6ea345ae4b34ff1e080d30a6d69f9b18"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-17-mobile.webp",
+          "width": 765,
+          "height": 768,
+          "bytes": 93302,
+          "quality": 80,
+          "sha256": "7e0d8b7990951075cd161a83b66ff9810ddf27ce1646a7ed731f80c4e9aef5a2"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-17-desktop.webp",
+          "width": 1044,
+          "height": 1048,
+          "bytes": 144388,
+          "quality": 80,
+          "sha256": "93d3d49527695d1912f7b761b666bcf5a42b9716e4fabac69d8bd9b0e54ce1f8"
+        },
+        "full": {
+          "src": "/life/travel/travel-17-full.webp",
+          "width": 1044,
+          "height": 1048,
+          "bytes": 184154,
+          "quality": 86,
+          "sha256": "a0f38b8be5c9935c063b38ab519124e72ccee243314174ca5301f204962e5b9f"
+        }
+      }
+    },
+    {
+      "id": "18",
+      "source": "603f82490c746cc4f098c67e900434bc.jpg",
+      "sourceBytes": 698056,
+      "sourceSha256": "f30c0f815be65e0ae15e238b3cb55fa645102bd5a2e61f4267a2902c427d7aec",
+      "sourceWidth": 1920,
+      "sourceHeight": 2560,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-18-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 51668,
+          "quality": 80,
+          "sha256": "7804a3e7f146d18bc338d80465cbcda8a07529568458a9dc8064d7b1f79fa812"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-18-mobile.webp",
+          "width": 576,
+          "height": 768,
+          "bytes": 71188,
+          "quality": 80,
+          "sha256": "d5796b268a408f06dc5002771925e684d1e52ea6cc4210a2f8c3d17700720f89"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-18-desktop.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 187882,
+          "quality": 80,
+          "sha256": "08a48273475e936542c6532bed93c2b4edaaae427638509349ed27e15c4db341"
+        },
+        "full": {
+          "src": "/life/travel/travel-18-full.webp",
+          "width": 1920,
+          "height": 2560,
+          "bytes": 752934,
+          "quality": 86,
+          "sha256": "f498f71af654d0b3613b0f2a42d01ed83a81f404f6f8747b7ca55a56a3cbe797"
+        }
+      }
+    },
+    {
+      "id": "19",
+      "source": "6111d8f4e03bdf59632bbedec7db9e8b.jpg",
+      "sourceBytes": 90670,
+      "sourceSha256": "d695760332fec609378ff32e2cabeeac795145db0e64db90289605bcc2d9ee7e",
+      "sourceWidth": 1080,
+      "sourceHeight": 1440,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-19-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 13148,
+          "quality": 80,
+          "sha256": "309c523ba113f87d664ff7f84123d10370023c41aa7f32230da5d9e3e86234dc"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-19-mobile.webp",
+          "width": 576,
+          "height": 768,
+          "bytes": 17868,
+          "quality": 80,
+          "sha256": "dc4d0790e2f391d5e901cd2cadf33f7eedc96432536caaf9d9deb653670586c0"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-19-desktop.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 42218,
+          "quality": 80,
+          "sha256": "e0cc8060f44f379c476ecf9d5821b23bbce730d96b9b926a3dbf6d837aea69f5"
+        },
+        "full": {
+          "src": "/life/travel/travel-19-full.webp",
+          "width": 1080,
+          "height": 1440,
+          "bytes": 69216,
+          "quality": 86,
+          "sha256": "d0c3474d79f7bc2cb1a91a555c83cb482272552bec6a3c6cb937b5d82bfe8feb"
+        }
+      }
+    },
+    {
+      "id": "20",
+      "source": "51492b3f81d11166657172f3bacbfe39.jpg",
+      "sourceBytes": 265632,
+      "sourceSha256": "06350b3d22678486b2d44a2dd4db413248562473137fa79a218b376fcd916de0",
+      "sourceWidth": 1440,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-20-small.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 52338,
+          "quality": 80,
+          "sha256": "ff6327636eb0232a50130a4bbb4e6b7621b5d4b850d77b619b84730ee40b97c5"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-20-mobile.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 75556,
+          "quality": 80,
+          "sha256": "c86c1d1a1060c3ecb1cc33a5402a77e76becbf1bf82537ecd4c23a9866976cec"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-20-desktop.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 199270,
+          "quality": 80,
+          "sha256": "fbb4d7a1edbe54c96437ac892128f4c67991ca88f859c61228a96f2ac452c8f6"
+        },
+        "full": {
+          "src": "/life/travel/travel-20-full.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 309136,
+          "quality": 86,
+          "sha256": "08c6dc6063fa28d8b9a94f65d094b0ca1b9f99241a889c64c7d8567e85ac3f00"
+        }
+      }
+    },
+    {
+      "id": "21",
+      "source": "645176ab-8b7e-4b34-91a6-f3b05b56ffd4.png",
+      "sourceBytes": 1054966,
+      "sourceSha256": "9b053572222071ba5111758b5db8d1719c0db50225d7e1288c22c51befb272a0",
+      "sourceWidth": 1134,
+      "sourceHeight": 850,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-21-small.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 59142,
+          "quality": 80,
+          "sha256": "3895ae381d76c0deb862a4e0e031a162db8e4baaeef6e72f602c27c72a5056a5"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-21-mobile.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 80364,
+          "quality": 80,
+          "sha256": "a3e18463d7d2f3401fa4a6c63e648f1f7631265e390e9a7a365858ab5885891e"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-21-desktop.webp",
+          "width": 1134,
+          "height": 850,
+          "bytes": 142580,
+          "quality": 80,
+          "sha256": "b933ddb4e2b7a9bfe240d6431b167df94d8e441175e60f006c236aa531f0d46a"
+        },
+        "full": {
+          "src": "/life/travel/travel-21-full.webp",
+          "width": 1134,
+          "height": 850,
+          "bytes": 180396,
+          "quality": 86,
+          "sha256": "4017708eb730a814b5f4e3ac0a3dd634447bfdd79640e22722f1014562ac1abf"
+        }
+      }
+    },
+    {
+      "id": "22",
+      "source": "9328224e-5250-4515-8581-8ff670603a26.png",
+      "sourceBytes": 337881,
+      "sourceSha256": "433818266c7070e4eb7e33c7aafe3832a2fa01bddce3a556fb25fe2cd1969111",
+      "sourceWidth": 610,
+      "sourceHeight": 424,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-22-small.webp",
+          "width": 610,
+          "height": 424,
+          "bytes": 49042,
+          "quality": 80,
+          "sha256": "d9755bee600bf775730834b0fd2977ac2b2f0aa0a562eeb62cdae2cfcf77d7c4"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-22-mobile.webp",
+          "width": 610,
+          "height": 424,
+          "bytes": 49042,
+          "quality": 80,
+          "sha256": "d9755bee600bf775730834b0fd2977ac2b2f0aa0a562eeb62cdae2cfcf77d7c4"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-22-desktop.webp",
+          "width": 610,
+          "height": 424,
+          "bytes": 49042,
+          "quality": 80,
+          "sha256": "d9755bee600bf775730834b0fd2977ac2b2f0aa0a562eeb62cdae2cfcf77d7c4"
+        },
+        "full": {
+          "src": "/life/travel/travel-22-full.webp",
+          "width": 610,
+          "height": 424,
+          "bytes": 60996,
+          "quality": 86,
+          "sha256": "5cadf618300bb181d4268ebae6b8dc7a3e31bdb9aed64459fd7a881c31aaa6aa"
+        }
+      }
+    },
+    {
+      "id": "23",
+      "source": "3663616224287eab8925a264345d930e.jpg",
+      "sourceBytes": 277921,
+      "sourceSha256": "1e43614fa56e7205f8e379d73f4f674bc9f488494b234138aefd9cb69adec710",
+      "sourceWidth": 1920,
+      "sourceHeight": 2560,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-23-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 17140,
+          "quality": 80,
+          "sha256": "6777a24893cd26bfe7120e0ea49f19bd3241513dd67baf93369193ecd8f20338"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-23-mobile.webp",
+          "width": 576,
+          "height": 768,
+          "bytes": 22952,
+          "quality": 80,
+          "sha256": "a4800bc023a950836a3d331dd0d1186071516d376269dbe7d3042186c7765e1f"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-23-desktop.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 51404,
+          "quality": 80,
+          "sha256": "92a67fa01f309c2aa8c8613ba92b584ee81701a0ceb9fae6191e8c03b7afcba8"
+        },
+        "full": {
+          "src": "/life/travel/travel-23-full.webp",
+          "width": 1920,
+          "height": 2560,
+          "bytes": 156814,
+          "quality": 86,
+          "sha256": "2a4a4a447dd0e59552cffa5b8dc2cb8ad9b71e423a1869708956764a4cd96738"
+        }
+      }
+    },
+    {
+      "id": "24",
+      "source": "a9c4565d-b128-4a63-bcbe-ecfd92887385.png",
+      "sourceBytes": 920298,
+      "sourceSha256": "84b967d5bd5b1b9246c9cef8ef706f9225c5db9e15379ab200b1d313fefe4530",
+      "sourceWidth": 1084,
+      "sourceHeight": 790,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-24-small.webp",
+          "width": 640,
+          "height": 466,
+          "bytes": 52760,
+          "quality": 80,
+          "sha256": "fec58f85a0f149d846888e49967f17e98d4231fcdd1ab4e6b8c9b2b59f248885"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-24-mobile.webp",
+          "width": 768,
+          "height": 560,
+          "bytes": 66334,
+          "quality": 80,
+          "sha256": "bdea5c9601892b50a0144adbcc22034b8d1cce2c5b948f9fd812d479c5dc815a"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-24-desktop.webp",
+          "width": 1084,
+          "height": 790,
+          "bytes": 102598,
+          "quality": 80,
+          "sha256": "81b2840e7b0402c583d70b5588d7486964e637b26f04ce16f1ae43640254ee4e"
+        },
+        "full": {
+          "src": "/life/travel/travel-24-full.webp",
+          "width": 1084,
+          "height": 790,
+          "bytes": 129936,
+          "quality": 86,
+          "sha256": "a68d93eec565270fc21b62081dc4e6b323cc9792e77b8aa1ffdc6a70a1701d4a"
+        }
+      }
+    },
+    {
+      "id": "25",
+      "source": "b444b369e4424f8bd27ee21d5160bcf6.jpg",
+      "sourceBytes": 273782,
+      "sourceSha256": "66345314e2791514164521b850d68485d34acfa23a624b64230e4d76b12b3b18",
+      "sourceWidth": 1616,
+      "sourceHeight": 1080,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-25-small.webp",
+          "width": 640,
+          "height": 428,
+          "bytes": 41992,
+          "quality": 80,
+          "sha256": "f85b4ba55f53eed15790d61593ca1d45a2d870edbb85b43d5a3f61b48f71ac41"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-25-mobile.webp",
+          "width": 768,
+          "height": 513,
+          "bytes": 61662,
+          "quality": 80,
+          "sha256": "e5dc4c04903bef73be05eb9d95e99c4e24e7f33947e9b17b15709868b64e2163"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-25-desktop.webp",
+          "width": 1280,
+          "height": 855,
+          "bytes": 156162,
+          "quality": 80,
+          "sha256": "5106cb5bcf10f0c81febb7ed3cbe2ce1949605f076727c1350a60e4e7cb8e7cb"
+        },
+        "full": {
+          "src": "/life/travel/travel-25-full.webp",
+          "width": 1616,
+          "height": 1080,
+          "bytes": 300838,
+          "quality": 86,
+          "sha256": "d42d92b2e99612dec4344e4754070a80fd97bb3c5747e67eea8fb32e05be6154"
+        }
+      }
+    },
+    {
+      "id": "26",
+      "source": "c3617699f13aab6c02f4659a1e56a45e.jpg",
+      "sourceBytes": 286306,
+      "sourceSha256": "1c7dccef969785323752a9b36cad64be8ac3163c5d0e2c1dd4ed9b02e84fcaa9",
+      "sourceWidth": 1080,
+      "sourceHeight": 1304,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-26-small.webp",
+          "width": 530,
+          "height": 640,
+          "bytes": 111750,
+          "quality": 80,
+          "sha256": "32b6a0f4f7df3b8a13d17f0bb8f776bc0486805716427693c6df7b77935db51b"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-26-mobile.webp",
+          "width": 636,
+          "height": 768,
+          "bytes": 161316,
+          "quality": 80,
+          "sha256": "eaeb92b752876ea4100a10737ad769bddcb06b9f46ff9e427804d8a1f0e6ee10"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-26-desktop.webp",
+          "width": 954,
+          "height": 1152,
+          "bytes": 348486,
+          "quality": 80,
+          "sha256": "febd6f6fb58047456666b403d7af8afd850896439252302df0b59bdcdaddb719"
+        },
+        "full": {
+          "src": "/life/travel/travel-26-full.webp",
+          "width": 1080,
+          "height": 1304,
+          "bytes": 495866,
+          "quality": 86,
+          "sha256": "b7653ae862614c3f44974e9534c105248a161eba9cb115c46af4c2ce5e9fbcf0"
+        }
+      }
+    },
+    {
+      "id": "27",
+      "source": "cf8ef667c01a1b7320efa038df874111.jpg",
+      "sourceBytes": 509149,
+      "sourceSha256": "145b9d4980ce2821a3f4e93c36f6210f866d7c7d0aaaa062b18c90e45f797ddd",
+      "sourceWidth": 1216,
+      "sourceHeight": 1622,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-27-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 82292,
+          "quality": 80,
+          "sha256": "abfca0711904defd149170796a1dc88c41a2c0144ff85c9856271e8dc906628d"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-27-mobile.webp",
+          "width": 576,
+          "height": 768,
+          "bytes": 118712,
+          "quality": 80,
+          "sha256": "ad9be9c5c1b98dcf870ae01802a58186d22148a6fcd730fc3900f44745566caf"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-27-desktop.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 334036,
+          "quality": 80,
+          "sha256": "ac19b3b3b11b095500c82ea126193caaed75906ab2778ddff3060f3689c39c34"
+        },
+        "full": {
+          "src": "/life/travel/travel-27-full.webp",
+          "width": 1216,
+          "height": 1622,
+          "bytes": 651804,
+          "quality": 86,
+          "sha256": "afcb702e46a5140560dee2dc5f039a921b1a487c259d8c33430c62b4e2c23bd0"
+        }
+      }
+    },
+    {
+      "id": "28",
+      "source": "efb0e6d58a6a9cda98ffa1d172a66157.jpg",
+      "sourceBytes": 233072,
+      "sourceSha256": "060e2ac21b2a09f21b29264b81c8607453bfe7760d34035d902845cf8601150e",
+      "sourceWidth": 1084,
+      "sourceHeight": 1474,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-28-small.webp",
+          "width": 471,
+          "height": 640,
+          "bytes": 56840,
+          "quality": 80,
+          "sha256": "b2fa883896f62d6b8081537696f75364473c6b05ffc4b34924b869ffd11b3b4d"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-28-mobile.webp",
+          "width": 565,
+          "height": 768,
+          "bytes": 74862,
+          "quality": 80,
+          "sha256": "d3ade5326b8a44c33c6d35e0d5e740313ff2486b2c0a4a560ee4b5bfe2bc599e"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-28-desktop.webp",
+          "width": 941,
+          "height": 1280,
+          "bytes": 150304,
+          "quality": 80,
+          "sha256": "3f58a9197d4cf57f254c5cd334d836347a84554472f85ba8a7401f8c4dfa197b"
+        },
+        "full": {
+          "src": "/life/travel/travel-28-full.webp",
+          "width": 1084,
+          "height": 1474,
+          "bytes": 231712,
+          "quality": 86,
+          "sha256": "c1423aed24740182a51e0f6dd264c7736579afa3e9d5bbf84c490ddbc9bf2ffc"
+        }
+      }
+    },
+    {
+      "id": "29",
+      "source": "fc11549eb40c7d9b2d652bf1a4602ecf.jpg",
+      "sourceBytes": 286715,
+      "sourceSha256": "8460dd15be36a684de2402e791ef94648812b00b0bbd386339d7938a52d4c13f",
+      "sourceWidth": 1080,
+      "sourceHeight": 1440,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-29-small.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 90912,
+          "quality": 80,
+          "sha256": "c1801f56eb6911cf157c279e5d0b64552173c4da255a0ec147d9a0cd5dcfefb1"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-29-mobile.webp",
+          "width": 576,
+          "height": 768,
+          "bytes": 132354,
+          "quality": 80,
+          "sha256": "086643131f7d796fb8caf8c922b24e5f1f4365fa4edf033cfc9444b62640ae3d"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-29-desktop.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 349132,
+          "quality": 80,
+          "sha256": "c177310476cf713fa3d57bc8f41f49934f0033910ac97ad16b56ca6aad45d538"
+        },
+        "full": {
+          "src": "/life/travel/travel-29-full.webp",
+          "width": 1080,
+          "height": 1440,
+          "bytes": 497054,
+          "quality": 86,
+          "sha256": "6f32da9d1219506a4628159e1ad7af0f014e85159ff8cd0edaa99e871c6e87b1"
+        }
+      }
+    },
+    {
+      "id": "30",
+      "source": "fe88c2d11b8332c67a78bbacd7f48895.jpg",
+      "sourceBytes": 97519,
+      "sourceSha256": "dd7eb9f44df01c12a1b75189080aac7671bddb99e43591e4558584fd16d33bbb",
+      "sourceWidth": 1080,
+      "sourceHeight": 1620,
+      "variants": {
+        "small": {
+          "src": "/life/travel/travel-30-small.webp",
+          "width": 427,
+          "height": 640,
+          "bytes": 15330,
+          "quality": 80,
+          "sha256": "9ebc16940543066fb25b9d8522d8e522b04acca3f720c43c15fc996ea3fadc9a"
+        },
+        "mobile": {
+          "src": "/life/travel/travel-30-mobile.webp",
+          "width": 512,
+          "height": 768,
+          "bytes": 18956,
+          "quality": 80,
+          "sha256": "ad2c684a6ec9989f55588d1dadf611ad4e5e66a358060c23dc7c7a79585ac005"
+        },
+        "desktop": {
+          "src": "/life/travel/travel-30-desktop.webp",
+          "width": 853,
+          "height": 1280,
+          "bytes": 35630,
+          "quality": 80,
+          "sha256": "fd779b695dc8e7295e39892100feb225f2480c2f998146c1bbaa2d94eb16e1d5"
+        },
+        "full": {
+          "src": "/life/travel/travel-30-full.webp",
+          "width": 1080,
+          "height": 1620,
+          "bytes": 66632,
+          "quality": 86,
+          "sha256": "123aabc502034163eaf66f6a7a87328121cda2f30698f81b80c9ecca53e936b8"
+        }
+      }
+    }
+  ]
+}

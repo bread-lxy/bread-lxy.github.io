@@ -1,4 +1,6 @@
-/** Homepage scenery only. None of these samples claim to be personal work.
+import { travelPhotos } from './travel-photos.ts';
+
+/** Homepage scenery using the owner's six selected photographs.
  * Artwork, paper edges and pencil marks are independent replacement slots.
  * Sources and generation prompts: docs/research/life-scene.md.
  */
@@ -33,12 +35,12 @@ export const lifeScene: LifeSceneConfig = {
   texture: '/album/paper.jpg',
   fibers: '/life/paper-fibers.webp',
   papers: [
-    {id:'pine',src:'/publication/samples/nga-pine-study.jpg',aspect:'.72',crop:'50% 48%',edge:'deckle',depth:4,group:0,desktop:{x:40,y:13,width:20,rotation:-2},mobile:{x:2,y:28,width:30,rotation:-3}},
-    {id:'pomegranate',src:'/publication/samples/cma-pomegranate-study.jpg',aspect:'.95',crop:'50% 50%',edge:'rag',depth:3,group:1,desktop:{x:30,y:32,width:15,rotation:1.5},mobile:{x:74,y:27,width:27,rotation:2}},
-    {id:'shore',src:'/publication/samples/shore.jpg',aspect:'1.12',crop:'50% 58%',edge:'print',depth:6,group:2,desktop:{x:38,y:59,width:18,rotation:-1},mobile:{x:2,y:41,width:27,rotation:-2}},
-    {id:'city',src:'/publication/samples/landscape.jpg',aspect:'1.25',crop:'50% 50%',edge:'print',depth:2,group:1,desktop:{x:81,y:19,width:13,rotation:2}},
-    {id:'forest',src:'/publication/samples/forest.jpg',aspect:'.83',crop:'58% 50%',edge:'deckle',depth:3,group:2,desktop:{x:85,y:39,width:14,rotation:-2.5}},
-    {id:'pine-detail',src:'/publication/samples/nga-pine-study.jpg',aspect:'1.3',crop:'50% 70%',edge:'rag',depth:1,group:0,desktop:{x:32,y:13,width:10,rotation:1}},
+    {id:'pine',src:travelPhotos['04'].media.displaySrc,aspect:'.72',crop:'50% 50%',edge:'deckle',depth:4,group:0,desktop:{x:40,y:13,width:20,rotation:-2},mobile:{x:2,y:28,width:30,rotation:-3}},
+    {id:'pomegranate',src:travelPhotos['05'].media.displaySrc,aspect:'.95',crop:'50% 28%',edge:'rag',depth:3,group:1,desktop:{x:30,y:32,width:15,rotation:1.5},mobile:{x:74,y:27,width:27,rotation:2}},
+    {id:'shore',src:travelPhotos['06'].media.displaySrc,aspect:'1.12',crop:'50% 50%',edge:'print',depth:6,group:2,desktop:{x:38,y:59,width:18,rotation:-1},mobile:{x:2,y:41,width:27,rotation:-2}},
+    {id:'city',src:travelPhotos['03'].media.displaySrc,aspect:'1.25',crop:'60% 50%',edge:'print',depth:2,group:1,desktop:{x:81,y:19,width:13,rotation:2}},
+    {id:'forest',src:travelPhotos['01'].media.displaySrc,aspect:'.83',crop:'50% 65%',edge:'deckle',depth:3,group:2,desktop:{x:85,y:39,width:14,rotation:-2.5}},
+    {id:'pine-detail',src:travelPhotos['02'].media.displaySrc,aspect:'1.3',crop:'65% 50%',edge:'rag',depth:1,group:0,desktop:{x:32,y:13,width:10,rotation:1}},
   ],
   marks: [
     {id:'path',src:'/life/pencil-path.webp',desktop:{x:23,y:7,width:24,rotation:-7},mobile:{x:64,y:11,width:39,rotation:12},opacity:.34},
